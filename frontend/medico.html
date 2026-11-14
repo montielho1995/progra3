@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Panel del Médico - Gestión de Turnos</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+
+        header {
+            background-color: #176b87;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 18px;
+            background-color: #176b87;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #mensaje {
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #e8f1f5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Sistema de Gestión de Turnos Médicos</h1>
+        <h2>Panel del Médico</h2>
+    </header>
+
+    <main>
+        <h3 id="bienvenida">Bienvenido</h3>
+
+        <p>
+            Desde este panel podrá consultar
+            los turnos médicos que tiene asignados.
+        </p>
+
+        <button id="btnConsultar">
+            Consultar mis turnos
+        </button>
+
+        <button id="btnCerrarSesion">
+            Cerrar sesión
+        </button>
+
+        <p id="mensaje" role="status"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Turno</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody id="tablaTurnos">
+            </tbody>
+        </table>
+    </main>
+
+    <script src="/js/medico.js"></script>
+
+</body>
+</html>

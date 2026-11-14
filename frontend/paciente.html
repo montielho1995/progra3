@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel del Paciente - Gestión de Turnos</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef3f9;
+            margin: 0;
+            padding: 30px;
+            color: #243447;
+        }
+
+        .contenedor {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000015;
+        }
+
+        h1 {
+            color: #17658a;
+        }
+
+        button {
+            background-color: #087f9c;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            margin: 8px 8px 15px 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #075e75;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #17658a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f3f7fa;
+        }
+
+        #mensaje {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <h1>Panel del Paciente</h1>
+
+        <h2 id="bienvenida">Bienvenido</h2>
+
+        <p>
+            Desde este panel podés consultar tus turnos médicos.
+        </p>
+
+        <button id="btnConsultar">
+            Consultar mis turnos
+        </button>
+
+        <button id="btnCerrarSesion">
+            Cerrar sesión
+        </button>
+
+        <p id="mensaje" role="status"></p>
+
+        <h3>Mis turnos médicos</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Turno</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody id="tablaTurnos">
+            </tbody>
+        </table>
+
+    </main>
+
+    <script src="/js/paciente.js"></script>
+
+</body>
+</html>

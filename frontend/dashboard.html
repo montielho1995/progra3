@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Panel de Administración - Gestión de Turnos</title>
+
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body>
+
+    <main>
+
+        <h1>Gestión de Turnos Médicos</h1>
+
+        <!-- PANEL DE ADMINISTRACIÓN -->
+        <section>
+
+            <h2>Panel de Administración</h2>
+
+            <p id="bienvenida">
+                Cargando información del usuario...
+            </p>
+
+            <p id="mensajeDashboard"
+               role="status"
+               aria-live="polite">
+            </p>
+
+            <button
+                type="button"
+                id="btnCerrarSesion">
+                Cerrar sesión
+            </button>
+
+        </section>
+
+        <!-- GESTIÓN DE TURNOS -->
+        <section>
+
+            <h2>Gestión de turnos</h2>
+
+            <!-- FILTROS DE TURNOS -->
+            <div class="filtros-turnos">
+
+                <!-- BUSCADOR POR DNI -->
+                <label for="buscarDni">
+                    Buscar turno por DNI:
+                </label>
+
+                <input
+                    type="text"
+                    id="buscarDni"
+                    placeholder="Ingresá el DNI del paciente"
+                    inputmode="numeric"
+                    autocomplete="off"
+                >
+
+                <!-- FILTRO POR ESTADO -->
+                <label for="filtrarEstado">
+                    Estado:
+                </label>
+
+                <select id="filtrarEstado">
+
+                    <option value="Todos">
+                        Todos
+                    </option>
+
+                    <option value="Reservado">
+                        Reservado
+                    </option>
+
+                    <option value="Confirmado">
+                        Confirmado
+                    </option>
+
+                    <option value="Cancelado">
+                        Cancelado
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- TABLA DE TURNOS -->
+            <div class="contenedor-tabla">
+
+                <table class="tabla-turnos">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Hora</th>
+                            <th scope="col">Paciente (DNI)</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaTurnos">
+
+                        <!--
+                        Los turnos se cargan
+                        automáticamente desde
+                        dashboard.js
+                        -->
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT DEL DASHBOARD -->
+    <script src="js/dashboard.js" defer></script>
+
+</body>
+
+</html>

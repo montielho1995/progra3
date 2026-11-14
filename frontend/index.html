@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Turnos Médicos</title>
+
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+    <header>
+        <h1>Gestión de Turnos Médicos</h1>
+        <p>Sistema de reserva y administración de turnos</p>
+    </header>
+
+    <main>
+        <section class="contenedor">
+            <h2>Solicitar un turno</h2>
+
+            <form id="formTurno">
+
+                <label for="dni">DNI del paciente</label>
+                <input
+                    type="text"
+                    id="dni"
+                    name="dni"
+                    placeholder="Ingresá tu DNI"
+                    required
+                >
+
+                <label for="practica">Práctica médica</label>
+                <select id="practica" name="practica" required>
+                    <option value="">Seleccionar práctica</option>
+                </select>
+
+                <label for="medico">Médico</label>
+                <select id="medico" name="medico" required>
+                    <option value="">Seleccionar médico</option>
+                </select>
+
+                <label for="equipo">Equipo</label>
+                <select id="equipo" name="equipo" required>
+                    <option value="">Seleccionar equipo</option>
+                </select>
+
+                <label for="fecha">Fecha del turno</label>
+                <input
+                    type="date"
+                    id="fecha"
+                    name="fecha"
+                    required
+                >
+
+                <button type="button" id="btnConsultar">
+                    Consultar horarios disponibles
+                </button>
+
+                <div id="horariosDisponibles">
+                    <p>Seleccioná los datos para consultar horarios.</p>
+                </div>
+
+                <button type="submit" id="btnReservar" disabled>
+                    Reservar turno
+                </button>
+
+            </form>
+
+            <p id="mensaje"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>Sistema de Gestión de Turnos Médicos</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
+ 

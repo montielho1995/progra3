@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Panel de Recepción - Gestión de Turnos</title>
+
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body>
+
+    <main>
+
+        <h1>Gestión de Turnos Médicos</h1>
+
+        <!-- PANEL DE RECEPCIÓN -->
+        <section>
+
+            <h2>Panel de Recepción</h2>
+
+            <p id="bienvenida">
+                Verificando sesión...
+            </p>
+
+            <p id="mensajeRecepcion"
+               role="status"
+               aria-live="polite">
+            </p>
+
+            <button
+                type="button"
+                id="btnCerrarSesion">
+                Cerrar sesión
+            </button>
+
+        </section>
+
+        <!-- GESTIÓN DE TURNOS -->
+        <section>
+
+            <h2>Consulta de turnos</h2>
+
+            <!-- FILTROS -->
+            <div class="filtros-turnos">
+
+                <label for="buscarDni">
+                    Buscar turno por DNI:
+                </label>
+
+                <input
+                    type="text"
+                    id="buscarDni"
+                    placeholder="Ingresá el DNI del paciente"
+                    inputmode="numeric"
+                    autocomplete="off"
+                >
+
+                <label for="filtrarEstado">
+                    Estado:
+                </label>
+
+                <select id="filtrarEstado">
+
+                    <option value="Todos">Todos</option>
+                    <option value="Reservado">Reservado</option>
+                    <option value="Confirmado">Confirmado</option>
+                    <option value="Cancelado">Cancelado</option>
+
+                </select>
+
+            </div>
+
+            <!-- TABLA DE TURNOS -->
+            <div class="contenedor-tabla">
+
+                <table class="tabla-turnos">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Hora</th>
+                            <th scope="col">Paciente (DNI)</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaTurnos">
+                        <!-- Los turnos se cargan desde JavaScript -->
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- FORMULARIO PARA MODIFICAR TURNOS -->
+        <section id="seccionModificarTurno" hidden>
+
+            <h2>Modificar turno</h2>
+
+            <p>
+                Desde este formulario se podrá cambiar
+                la fecha y el horario de un turno existente.
+            </p>
+
+            <form id="formModificarTurno">
+
+                <!-- IDENTIFICADOR DEL TURNO -->
+                <input
+                    type="hidden"
+                    id="modificarIdTurno"
+                >
+
+                <p>
+                    <strong>Turno seleccionado:</strong>
+                    <span id="numeroTurnoModificar">—</span>
+                </p>
+
+                <p>
+                    <strong>DNI del paciente:</strong>
+                    <span id="dniTurnoModificar">—</span>
+                </p>
+
+                <p>
+                    <strong>Fecha actual:</strong>
+                    <span id="fechaActualTurno">—</span>
+                </p>
+
+                <p>
+                    <strong>Hora actual:</strong>
+                    <span id="horaActualTurno">—</span>
+                </p>
+
+                <!-- NUEVA FECHA -->
+                <div>
+
+                    <label for="nuevaFechaTurno">
+                        Nueva fecha:
+                    </label>
+
+                    <input
+                        type="date"
+                        id="nuevaFechaTurno"
+                        required
+                    >
+
+                </div>
+
+                <!-- CONSULTAR DISPONIBILIDAD -->
+                <div>
+
+                    <button
+                        type="button"
+                        id="btnConsultarDisponibilidadModificar">
+                        Consultar horarios disponibles
+                    </button>
+
+                </div>
+
+                <!-- NUEVO HORARIO -->
+                <div>
+
+                    <label for="nuevoHorarioTurno">
+                        Nuevo horario:
+                    </label>
+
+                    <select
+                        id="nuevoHorarioTurno"
+                        required
+                        disabled
+                    >
+                        <option value="">
+                            Primero consultá la disponibilidad
+                        </option>
+                    </select>
+
+                </div>
+
+                <!-- MENSAJES DEL FORMULARIO -->
+                <p
+                    id="mensajeModificarTurno"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+                <!-- ACCIONES -->
+                <div>
+
+                    <button
+                        type="submit"
+                        id="btnGuardarModificacion"
+                        disabled>
+                        Guardar cambios
+                    </button>
+
+                    <button
+                        type="button"
+                        id="btnCancelarModificacion">
+                        Cancelar edición
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- GESTIÓN DE PACIENTES -->
+        <section id="seccionPacientes">
+
+            <h2>Gestión de Pacientes</h2>
+
+            <p>
+                Consultá y actualizá los datos personales
+                de un paciente registrado.
+            </p>
+
+            <!-- BÚSQUEDA POR DNI -->
+            <form id="formBuscarPaciente">
+
+                <label for="dniBuscarPaciente">
+                    DNI del paciente:
+                </label>
+
+                <input
+                    type="text"
+                    id="dniBuscarPaciente"
+                    inputmode="numeric"
+                    pattern="[0-9]{7,8}"
+                    maxlength="8"
+                    placeholder="Ingresá el DNI"
+                    required
+                >
+
+                <button type="submit" id="btnBuscarPaciente">
+                    Buscar paciente
+                </button>
+
+            </form>
+
+            <p
+                id="mensajePaciente"
+                role="status"
+                aria-live="polite">
+            </p>
+
+            <!-- FORMULARIO DE EDICIÓN -->
+            <form id="formEditarPaciente" hidden>
+
+                <h3>Datos del paciente</h3>
+
+                <div>
+                    <label for="pacienteDni">DNI:</label>
+                    <input
+                        type="text"
+                        id="pacienteDni"
+                        readonly
+                    >
+                </div>
+
+                <div>
+                    <label for="pacienteNombre">Nombre:</label>
+                    <input
+                        type="text"
+                        id="pacienteNombre"
+                        maxlength="50"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="pacienteApellido">Apellido:</label>
+                    <input
+                        type="text"
+                        id="pacienteApellido"
+                        maxlength="50"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="pacienteFechaNacimiento">
+                        Fecha de nacimiento:
+                    </label>
+                    <input
+                        type="date"
+                        id="pacienteFechaNacimiento"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="pacienteEmail">
+                        Correo electrónico:
+                    </label>
+                    <input
+                        type="email"
+                        id="pacienteEmail"
+                        maxlength="50"
+                    >
+                </div>
+
+                <div>
+                    <label for="pacienteTelefono">
+                        Teléfono:
+                    </label>
+                    <input
+                        type="tel"
+                        id="pacienteTelefono"
+                        maxlength="15"
+                    >
+                </div>
+
+                <div>
+                    
+<div>
+    <label for="pacienteObraSocial">
+        Obra social:
+    </label>
+
+    <select id="pacienteObraSocial">
+        <option value="">
+            Sin obra social
+        </option>
+    </select>
+</div>
+
+                    
+                </div>
+
+                <div>
+                    <label for="pacienteNumeroAfiliado">
+                        Número de afiliado:
+                    </label>
+                    <input
+                        type="number"
+                        id="pacienteNumeroAfiliado"
+                        min="1"
+                        step="1"
+                        placeholder="Vacío si no tiene"
+                    >
+                </div>
+
+                <div>
+                    <button
+                        type="submit"
+                        id="btnGuardarPaciente">
+                        Guardar datos del paciente
+                    </button>
+
+                    <button
+                        type="button"
+                        id="btnCancelarEdicionPaciente">
+                        Cancelar edición
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+
+    </main>
+
+    <!-- JAVASCRIPT DEL PANEL DE RECEPCIÓN -->
+    <script src="js/recepcion.js" defer></script>
+
+    <!-- JAVASCRIPT DE GESTIÓN DE PACIENTES -->
+    <script src="js/pacientes.js" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,31 @@
+# Dependencias generadas
+node_modules/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Datos exportados y copias locales
+database/dumps/
+*.dump
+*.bak
+*.backup
+*.backup.*
+backend/crearRecepcionista.js
+backend/restablecer-admin.js
+backend/verificar-admin.js
+backend/test-db.js
+
+# Archivos temporales
+*.log
+coverage/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*

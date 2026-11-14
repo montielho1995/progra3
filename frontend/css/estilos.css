@@ -1,0 +1,318 @@
+
+/* CONFIGURACIÓN GENERAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f5fa;
+    color: #263445;
+    line-height: 1.6;
+}
+
+/* ENCABEZADO */
+header {
+    background: linear-gradient(135deg, #087e9e, #124a80);
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+header p {
+    font-size: 16px;
+}
+
+/* CONTENIDO PRINCIPAL */
+main {
+    min-height: 70vh;
+    padding: 40px 20px;
+}
+
+.contenedor {
+    background-color: white;
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 35px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.contenedor h2 {
+    color: #124a80;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+/* FORMULARIO */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-weight: bold;
+    color: #34495e;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    background-color: white;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #087e9e;
+    box-shadow: 0 0 0 3px rgba(8, 126, 158, 0.12);
+}
+
+/* BOTONES */
+button {
+    background-color: #087e9e;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 13px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: background-color 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background-color: #065e77;
+}
+
+button:disabled {
+    background-color: #aebbc8;
+    cursor: not-allowed;
+}
+
+#btnReservar {
+    background-color: #198754;
+}
+
+#btnReservar:hover:not(:disabled) {
+    background-color: #146c43;
+}
+
+/* HORARIOS DISPONIBLES */
+#horariosDisponibles {
+    margin-top: 15px;
+    padding: 20px;
+    background-color: #f5f9fc;
+    border: 1px solid #dbe7ef;
+    border-radius: 9px;
+}
+
+#horariosDisponibles p {
+    text-align: center;
+    color: #64748b;
+}
+
+.horario {
+    display: inline-block;
+    padding: 10px 15px;
+    margin: 5px;
+    border: 1px solid #087e9e;
+    border-radius: 7px;
+    background-color: white;
+    color: #087e9e;
+    cursor: pointer;
+}
+
+.horario:hover {
+    background-color: #e0f2fe;
+}
+
+.horario.seleccionado {
+    background-color: #087e9e;
+    color: white;
+}
+
+/* MENSAJES */
+#mensaje {
+    margin-top: 20px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.mensaje-exito {
+    color: #198754;
+}
+
+.mensaje-error {
+    color: #dc3545;
+}
+
+/* PIE DE PÁGINA */
+footer {
+    background-color: #124a80;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ADAPTACIÓN A CELULARES */
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 24px;
+    }
+
+    main {
+        padding: 20px 12px;
+    }
+
+    .contenedor {
+        padding: 22px 18px;
+    }
+
+    button {
+        width: 100%;
+    }
+}
+
+
+/* ===================================
+   PANEL DE ADMINISTRACIÓN
+   Tabla de turnos
+=================================== */
+
+.tabla-turnos {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tabla-turnos th {
+    background-color: #14558a;
+    color: white;
+    padding: 14px;
+    text-align: left;
+}
+
+.tabla-turnos td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #dddddd;
+}
+
+.tabla-turnos tbody tr:nth-child(even) {
+    background-color: #f2f6fa;
+}
+
+.tabla-turnos tbody tr:hover {
+    background-color: #e1eff8;
+}
+
+@media (max-width: 600px) {
+    .tabla-turnos th,
+    .tabla-turnos td {
+        padding: 8px;
+        font-size: 12px;
+    }
+}
+
+
+/* Buscador de turnos */
+
+.filtros-turnos {
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.filtros-turnos label {
+    font-weight: bold;
+}
+
+.filtros-turnos input {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    width: 280px;
+    max-width: 100%;
+}
+
+
+/* Selector de estado del dashboard */
+
+.filtros-turnos select {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    min-width: 170px;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.filtros-turnos select:focus {
+    outline: 2px solid #087f9f;
+    outline-offset: 2px;
+}
+
+
+/* =====================================
+   PASO 10.14 - FILTROS DEL DASHBOARD
+===================================== */
+
+.filtros-turnos {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.filtros-turnos label {
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.filtros-turnos input,
+.filtros-turnos select {
+    width: auto;
+    flex: 0 1 260px;
+    min-width: 170px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 700px) {
+
+    .filtros-turnos {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filtros-turnos input,
+    .filtros-turnos select {
+        width: 100%;
+        flex: none;
+    }
+}
+
+

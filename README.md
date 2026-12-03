@@ -6,7 +6,7 @@ Permite reservar, consultar, confirmar, cancelar y reprogramar turnos. Las opera
 
 ## Final SC-001 a SC-004
 
-Implementación individual de Hernan Octavio MONTIEL. Rama local `final-sc001-sc004`.
+Implementación individual de Hernan Octavio MONTIEL. Rama de trabajo `final-sc001-sc004`.
 
 | Solicitud | Resultado |
 | --- | --- |
@@ -19,7 +19,8 @@ Consultar el [informe técnico y las instrucciones de ejecución](docs/FINAL_SC0
 Las pruebas reales aprobaron **45/45 casos**: [resultados HTTP y SQL](docs/evidencias/FINAL_resultados.json)
 y [verificación de las pantallas](docs/evidencias/FINAL_interfaz.json).
 La migración de SC-003 se aplica con `npm run migrar` antes de iniciar esta versión.
-La publicación de estos cambios locales en GitHub se realiza por separado.
+La [lista de entregables del final](docs/ENTREGA_FINAL.md) reúne el informe, el SQL, las evidencias y las instrucciones.
+También se incluyen las [capturas reales de las pruebas manuales](docs/evidencias/manuales/README.md).
 
 ## Funcionalidades anteriores del sistema
 

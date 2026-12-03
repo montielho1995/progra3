@@ -1,8 +1,8 @@
 # Informe técnico: SC-001 a SC-004
 
 Integrante: Hernan Octavio MONTIEL. Proyecto: Sistema de Gestión de Turnos Médicos.
-Defensa individual: 4 de diciembre de 2026. Rama local: `final-sc001-sc004`.
-Repositorio existente: https://github.com/montielho1995/progra3. La publicación de esta rama se realiza por separado.
+Defensa individual: 4 de diciembre de 2026. Rama de trabajo: `final-sc001-sc004`.
+Repositorio: https://github.com/montielho1995/progra3.
 
 ## Necesidad y solución
 
@@ -37,6 +37,8 @@ Repositorio existente: https://github.com/montielho1995/progra3. La publicación
 | Pruebas | `tests/final.integration.js` utiliza HTTP, autenticación y MySQL reales en una base temporal. |
 
 ## SQL, transacciones y concurrencia
+
+Las [consultas SQL utilizadas](CONSULTAS_SQL_FINAL.md) se presentan con sus parámetros y su función en cada solicitud.
 
 Todos los valores de entrada se pasan como parámetros. La misma conexión ejecuta la sección crítica:
 
@@ -112,4 +114,5 @@ mediante triggers para verificar rollback de modificaciones previas, limpieza y 
 Consultar [los registros HTTP y SQL](evidencias/FINAL_resultados.json) y
 [las ocho observaciones de interfaz](evidencias/FINAL_interfaz.json).
 Las pantallas se verificaron con cuentas y turnos ficticios en una base temporal eliminada al terminar.
+Las [capturas manuales](evidencias/manuales/README.md) complementan estos registros.
 Los documentos específicos de cada SC amplían las reglas y el recorrido del código.

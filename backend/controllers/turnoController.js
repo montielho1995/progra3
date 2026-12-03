@@ -1,6 +1,9 @@
 
 const db = require('../config/database');
 const turnoService = require('../services/turnoService');
+const confirmacionTurnoService = require('../services/confirmacionTurnoService');
+const cancelacionTurnoService = require('../services/cancelacionTurnoService');
+const bloqueoAgendaService = require('../services/bloqueoAgendaService');
 
 // ======================================================
 // CONSTANTES Y FUNCIONES AUXILIARES
@@ -88,34 +91,23 @@ function fechaSQL(valor) {
     return String(valor).slice(0, 10);
 }
 
-async function liberarConexion(
-    conexion,
-    transaccion,
-    bloqueo
-) {
-    if (!conexion) {
-        return;
+async function liberarConexion(conexion, transaccion, bloqueo) {
+    if (!conexion) return;
+    let descartar = false;
+    if (transaccion) {
+        try { await conexion.rollback(); }
+        catch { descartar = true; }
     }
-
-    try {
-        if (transaccion) {
-            await conexion.rollback();
-        }
-    } catch (error) {
-        console.error('Error al revertir transacción:', error);
-    }
-
-    try {
-        if (bloqueo) {
-            await conexion.query(
-                "SELECT RELEASE_LOCK('consultorio_reservas')"
+    if (bloqueo && !descartar) {
+        try {
+            const [[resultado]] = await conexion.execute(
+                'SELECT RELEASE_LOCK(?) AS liberado', ['consultorio_reservas']
             );
-        }
-    } catch (error) {
-        console.error('Error al liberar bloqueo:', error);
+            if (Number(resultado.liberado) !== 1) descartar = true;
+        } catch { descartar = true; }
     }
-
-    conexion.release();
+    if (descartar) conexion.destroy();
+    else conexion.release();
 }
 
 // ======================================================
@@ -300,6 +292,10 @@ async function consultarDisponibilidad(
             matricula_medico
         ]);
 
+        const bloqueos = await bloqueoAgendaService.listarBloqueosDelDia(
+            db, fecha, matricula_medico
+        );
+
         const apertura = 8 * 60;
         const cierre = diaNumero === 6
             ? 14 * 60
@@ -342,9 +338,12 @@ async function consultarDisponibilidad(
                     );
                 });
 
-                if (haySuperposicion) {
-                    continue;
-                }
+                const inicioLocal = `${fecha} ${formatearHora(inicio)}:00`;
+                const finLocal = `${fecha} ${formatearHora(fin)}:00`;
+                const bloqueado = bloqueos.some(bloqueo =>
+                    bloqueo.desde < finLocal && bloqueo.hasta > inicioLocal
+                );
+                if (haySuperposicion || bloqueado) continue;
 
                 const hora = formatearHora(inicio);
 
@@ -537,7 +536,7 @@ async function crearTurno(req, res, next) {
 // 7. MODIFICAR TURNO
 // ======================================================
 
-async function modificarTurno(req, res) {
+async function modificarTurno(req, res, next) {
     let conexion;
     let bloqueo = false;
     let transaccion = false;
@@ -804,6 +803,10 @@ async function modificarTurno(req, res) {
         }
 
         
+        await bloqueoAgendaService.verificarSinBloqueo(
+            conexion, Number(matricula_medico), fecha_turno, inicio, fin
+        );
+
         // Buscar superposiciones excluyendo el propio turno
         const [ocupados] = await conexion.execute(`
             SELECT
@@ -951,11 +954,7 @@ async function modificarTurno(req, res) {
         });
 
     } catch (error) {
-        console.error('Error al modificar turno:', error);
-
-        return res.status(500).json({
-            error: 'No se pudo modificar el turno'
-        });
+        next(error);
 
     } finally {
         await liberarConexion(
@@ -970,115 +969,14 @@ async function modificarTurno(req, res) {
 // 8. CONFIRMAR TURNO
 // ======================================================
 
-async function confirmarTurno(req, res) {
-    let conexion;
-    let bloqueo = false;
-    let transaccion = false;
-
+async function confirmarTurno(req, res, next) {
     try {
-        const id = Number(req.params.id);
-        const { matricula_medico } = req.body || {};
-
-        if (!esIdValido(id)) {
-            return res.status(400).json({
-                error: 'El ID debe ser un número entero positivo'
-            });
-        }
-
-        if (!esIdValido(matricula_medico)) {
-            return res.status(400).json({
-                error: 'La matrícula del médico es obligatoria y debe ser válida'
-            });
-        }
-
-        conexion = await db.getConnection();
-
-        const [[lock]] = await conexion.query(
-            "SELECT GET_LOCK('consultorio_reservas', 10) AS obtenido"
+        const resultado = await confirmacionTurnoService.confirmar(
+            req.params.id, (req.body || {}).matricula_medico
         );
-
-        if (lock.obtenido !== 1) {
-            return res.status(503).json({
-                error: 'Sistema ocupado. Intentá nuevamente'
-            });
-        }
-
-        bloqueo = true;
-
-        await conexion.beginTransaction();
-        transaccion = true;
-
-        const [turnos] = await conexion.execute(
-            `SELECT estado_turno
-             FROM turno
-             WHERE id_turno = ?
-             FOR UPDATE`,
-            [id]
-        );
-
-        if (turnos.length === 0) {
-            return res.status(404).json({
-                error: 'Turno no encontrado'
-            });
-        }
-
-        if (turnos[0].estado_turno !== 'Reservado') {
-            return res.status(409).json({
-                error: 'El turno no está en estado Reservado'
-            });
-        }
-
-        // Verificar médico asignado
-        const [medicos] = await conexion.execute(`
-            SELECT matricula_medico
-            FROM registra
-            WHERE id_turno = ?
-              AND matricula_medico = ?
-        `, [
-            id,
-            matricula_medico
-        ]);
-
-        if (medicos.length === 0) {
-            return res.status(400).json({
-                error: 'El médico no está asignado a este turno'
-            });
-        }
-
-        await conexion.execute(`
-            UPDATE turno
-            SET estado_turno = 'Confirmado',
-                fecha_confirmacion = NOW(),
-                medico_confirmacion = ?
-            WHERE id_turno = ?
-        `, [
-            matricula_medico,
-            id
-        ]);
-
-        await conexion.commit();
-        transaccion = false;
-
-        return res.status(200).json({
-            mensaje: 'Turno confirmado correctamente',
-            id_turno: id,
-            estado_turno: 'Confirmado',
-            medico_confirmacion: Number(matricula_medico)
-        });
-
+        return res.status(200).json(resultado);
     } catch (error) {
-        console.error('Error al confirmar turno:', error);
-
-        return res.status(500).json({
-            error: 'No se pudo confirmar el turno'
-        });
-
-    } finally {
-        await liberarConexion(
-            conexion,
-            transaccion,
-            bloqueo
-        );
+        next(error);
     }
 }
 
@@ -1086,87 +984,12 @@ async function confirmarTurno(req, res) {
 // 9. CANCELAR TURNO
 // ======================================================
 
-async function cancelarTurno(req, res) {
-    let conexion;
-    let bloqueo = false;
-    let transaccion = false;
-
+async function cancelarTurno(req, res, next) {
     try {
-        const id = Number(req.params.id);
-
-        if (!esIdValido(id)) {
-            return res.status(400).json({
-                error: 'El ID debe ser un número entero positivo'
-            });
-        }
-
-        conexion = await db.getConnection();
-
-        const [[lock]] = await conexion.query(
-            "SELECT GET_LOCK('consultorio_reservas', 10) AS obtenido"
-        );
-
-        if (lock.obtenido !== 1) {
-            return res.status(503).json({
-                error: 'Sistema ocupado. Intentá nuevamente'
-            });
-        }
-
-        bloqueo = true;
-
-        await conexion.beginTransaction();
-        transaccion = true;
-
-        const [turnos] = await conexion.execute(
-            `SELECT estado_turno
-             FROM turno
-             WHERE id_turno = ?
-             FOR UPDATE`,
-            [id]
-        );
-
-        if (turnos.length === 0) {
-            return res.status(404).json({
-                error: 'Turno no encontrado'
-            });
-        }
-
-        if (turnos[0].estado_turno === 'Cancelado') {
-            return res.status(409).json({
-                error: 'El turno ya está cancelado'
-            });
-        }
-
-        await conexion.execute(`
-            UPDATE turno
-            SET estado_turno = 'Cancelado',
-                fecha_confirmacion = NULL,
-                medico_confirmacion = NULL
-            WHERE id_turno = ?
-        `, [id]);
-
-        await conexion.commit();
-        transaccion = false;
-
-        return res.status(200).json({
-            mensaje: 'Turno cancelado correctamente',
-            id_turno: id,
-            estado_turno: 'Cancelado'
-        });
-
+        const resultado = await cancelacionTurnoService.cancelar(req.params.id);
+        return res.status(200).json(resultado);
     } catch (error) {
-        console.error('Error al cancelar turno:', error);
-
-        return res.status(500).json({
-            error: 'No se pudo cancelar el turno'
-        });
-
-    } finally {
-        await liberarConexion(
-            conexion,
-            transaccion,
-            bloqueo
-        );
+        next(error);
     }
 }
 

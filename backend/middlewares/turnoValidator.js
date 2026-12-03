@@ -10,7 +10,7 @@ function validarTurno(req, res, next) {
         id_equipo,
         matricula_medico,
         id_disponibilidad
-    } = req.body;
+    } = req.body || {};
 
     // Verificar campos obligatorios
     if (

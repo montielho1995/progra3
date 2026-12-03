@@ -24,6 +24,7 @@ backend/test-db.js
 # Archivos temporales
 *.log
 coverage/
+backend/test-results/
 .DS_Store
 Thumbs.db
 .vscode/

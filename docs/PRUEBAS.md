@@ -19,7 +19,10 @@ El asistente local `backend/scripts/crear-usuario.js` **no se ejecutó contra un
 
 También pasaron **ocho comprobaciones aisladas del asistente de cuentas**: validación antes de acceder a la base; hash bcrypt con costo 12 e inserción parametrizada; rechazo de duplicados sin modificar cuentas; tratamiento de errores de inserción y hash; tratamiento de errores al cerrar la conexión; tratamiento de errores al cargar la configuración de conexión; ocultamiento de ambas contraseñas en la consola; y cancelación cuando la confirmación no coincide. Estas comprobaciones utilizaron dependencias simuladas, sin credenciales reales ni acceso a MySQL.
 
-`npm test` conserva el comando de ejemplo sin implementar de `backend/package.json`; no debe presentarse como una suite de pruebas del sistema.
+Estas comprobaciones corresponden al parcial. En la rama `final-sc001`, `npm test`
+ejecuta la prueba de integración de confirmaciones simultáneas; consultar
+[SC-001 e instrucciones de ejecución](SC001_CONFIRMACIONES.md). Requiere MySQL y autorización
+local mediante `TEST_ALLOW_DATABASE_CREATE=1`; sus resultados se registran por separado.
 
 ## Preparación de las pruebas integradas
 

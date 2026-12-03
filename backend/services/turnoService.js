@@ -1,5 +1,7 @@
 
 const db = require('../config/database');
+const { conTransaccionAgenda } = require('../utils/transaccionAgenda');
+const bloqueoAgendaService = require('./bloqueoAgendaService');
 
 
 function crearError(mensaje, estado = 400) {
@@ -353,237 +355,207 @@ async function obtenerPorId(id) {
 
 
 
-async function crear(datosTurno) {
-    let conexion;
-    let bloqueo = false;
-    let transaccion = false;
-
-    try {
-        const {
-            fecha_turno,
-            hora_turno,
-            medio_solicitado,
-            dni_paciente,
-            id_practica,
-            id_equipo,
-            matricula_medico,
-            id_disponibilidad
-        } = datosTurno;
-
-        // 1. Validar campos obligatorios
-        const campos = [
-            fecha_turno, hora_turno, medio_solicitado,
-            dni_paciente, id_practica, id_equipo,
-            matricula_medico, id_disponibilidad
-        ];
-
-        if (campos.some(valor =>
-            valor === undefined ||
-            valor === null ||
-            valor === ''
-        )) {
-            throw crearError('Faltan campos obligatorios', 400);
-        }
-
-        // 2. Validar identificadores
-        const ids = [
-            dni_paciente, id_practica, id_equipo,
-            matricula_medico, id_disponibilidad
-        ];
-
-        if (ids.some(id =>
-            !Number.isSafeInteger(Number(id)) ||
-            Number(id) <= 0
-        )) {
-            throw crearError(
-                'Los identificadores deben ser enteros positivos',
-                400
-            );
-        }
-
-        // 3. Validar medio de solicitud
-        if (![
-            'Teléfono',
-            'Correo electrónico',
-            'Web'
-        ].includes(medio_solicitado)) {
-            throw crearError(
-                'Medio de solicitud no permitido',
-                400
-            );
-        }
-
-        // 4. Validar fecha y hora
-        if (
-            typeof fecha_turno !== 'string' ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(fecha_turno) ||
-            typeof hora_turno !== 'string' ||
-            !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(hora_turno)
-        ) {
-            throw crearError(
-                'Formato de fecha u hora inválido',
-                400
-            );
-        }
-
-        const fecha = new Date(fecha_turno + 'T00:00:00Z');
-
-        if (
-            Number.isNaN(fecha.getTime()) ||
-            fecha.toISOString().slice(0, 10) !== fecha_turno
-        ) {
-            throw crearError('La fecha no es válida', 400);
-        }
-
-        const hoy = new Date().toLocaleDateString('en-CA', {
-            timeZone: 'America/Argentina/Buenos_Aires',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        });
-
-        if (fecha_turno < hoy) {
-            throw crearError(
-                'No se permiten turnos en fechas anteriores',
-                400
-            );
-        }
-
-        // 5. Validar horario de atención
-        const dias = [
-            'Domingo', 'Lunes', 'Martes', 'Miércoles',
-            'Jueves', 'Viernes', 'Sábado'
-        ];
-
-        const diaNumero = fecha.getUTCDay();
-        const dia = dias[diaNumero];
-
-        const [horas, minutosHora] = hora_turno
-            .split(':')
-            .map(Number);
-
-        const inicio = horas * 60 + minutosHora;
-        const cierre = diaNumero === 6
-            ? 14 * 60
-            : 20 * 60;
-
-        if (
-            diaNumero === 0 ||
-            inicio < 8 * 60 ||
-            inicio >= cierre
-        ) {
-            throw crearError(
-                'Fuera del horario de atención',
-                400
-            );
-        }
-
-        // 6. Obtener conexión MySQL
-        conexion = await db.getConnection();
-
-        // 7. Bloquear reservas simultáneas
-        const [[lock]] = await conexion.query(
-            "SELECT GET_LOCK('consultorio_reservas', 10) AS obtenido"
-        );
-
-        if (lock.obtenido !== 1) {
-            throw crearError(
-                'Sistema ocupado. Intentá nuevamente',
-                503
-            );
-        }
-
-        bloqueo = true;
-
-        // 8. Iniciar transacción
-        await conexion.beginTransaction();
-        transaccion = true;
-
-        // 9. Verificar paciente
-        await verificarPaciente(conexion, dni_paciente);
-
-        // 10. Verificar práctica y duración
-        const { id_servicio, fin } = await verificarPractica(
-            conexion,
-            id_practica,
-            inicio,
-            cierre
-        );
-
-        // 11. Verificar médico
-        await verificarMedico(
-            conexion,
-            matricula_medico,
-            id_practica,
-            id_servicio
-        );
-
-        // 12. Verificar equipo
-        await verificarEquipo(
-            conexion,
-            id_equipo,
-            id_practica,
-            id_servicio
-        );
-
-        // 13. Verificar disponibilidad médica
-        await verificarDisponibilidad(
-            conexion,
-            id_disponibilidad,
-            matricula_medico,
-            dia,
-            inicio,
-            fin
-        );
-
-        // 14. Verificar superposiciones
-        
-        await verificarSuperposiciones(
-        conexion,
+function validarDatosAlta(datosTurno) {
+    if (!datosTurno || typeof datosTurno !== 'object' || Array.isArray(datosTurno)) {
+        throw crearError('Cada asignación debe ser un objeto válido.', 400);
+    }
+    const {
         fecha_turno,
+        hora_turno,
+        medio_solicitado,
+        dni_paciente,
+        id_practica,
         id_equipo,
         matricula_medico,
-        dni_paciente,
+        id_disponibilidad
+    } = datosTurno;
+
+    // 1. Validar campos obligatorios
+    const campos = [
+        fecha_turno, hora_turno, medio_solicitado,
+        dni_paciente, id_practica, id_equipo,
+        matricula_medico, id_disponibilidad
+    ];
+
+    if (campos.some(valor =>
+        valor === undefined ||
+        valor === null ||
+        valor === ''
+    )) {
+        throw crearError('Faltan campos obligatorios', 400);
+    }
+
+    // 2. Validar identificadores
+    const ids = [
+        dni_paciente, id_practica, id_equipo,
+        matricula_medico, id_disponibilidad
+    ];
+
+    if (ids.some(id =>
+        typeof id !== 'number' ||
+        !Number.isSafeInteger(id) ||
+        id <= 0
+    )) {
+        throw crearError(
+            'Los identificadores deben ser enteros positivos',
+            400
+        );
+    }
+
+    // 3. Validar medio de solicitud
+    if (![
+        'Teléfono',
+        'Correo electrónico',
+        'Web'
+    ].includes(medio_solicitado)) {
+        throw crearError(
+            'Medio de solicitud no permitido',
+            400
+        );
+    }
+
+    // 4. Validar fecha y hora
+    if (
+        typeof fecha_turno !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(fecha_turno) ||
+        typeof hora_turno !== 'string' ||
+        !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(hora_turno)
+    ) {
+        throw crearError(
+            'Formato de fecha u hora inválido',
+            400
+        );
+    }
+
+    const fecha = new Date(fecha_turno + 'T00:00:00Z');
+
+    if (
+        Number.isNaN(fecha.getTime()) ||
+        fecha.toISOString().slice(0, 10) !== fecha_turno
+    ) {
+        throw crearError('La fecha no es válida', 400);
+    }
+
+    const partesHoy = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const parte = tipo => partesHoy.find(p => p.type === tipo).value;
+    const hoy = `${parte('year')}-${parte('month')}-${parte('day')}`;
+
+    if (fecha_turno < hoy) {
+        throw crearError(
+            'No se permiten turnos en fechas anteriores',
+            400
+        );
+    }
+
+    // 5. Validar horario de atención
+    const dias = [
+        'Domingo', 'Lunes', 'Martes', 'Miércoles',
+        'Jueves', 'Viernes', 'Sábado'
+    ];
+
+    const diaNumero = fecha.getUTCDay();
+    const dia = dias[diaNumero];
+
+    const [horas, minutosHora, segundosHora = 0] = hora_turno
+        .split(':')
+        .map(Number);
+
+    const inicio = horas * 60 + minutosHora + segundosHora / 60;
+    const cierre = diaNumero === 6
+        ? 14 * 60
+        : 20 * 60;
+
+    if (
+        diaNumero === 0 ||
+        inicio < 8 * 60 ||
+        inicio >= cierre
+    ) {
+        throw crearError(
+            'Fuera del horario de atención',
+            400
+        );
+    }
+}
+
+// Reutilizable por el alta individual y el lote. No administra transacciones:
+// la operación llamadora es dueña del bloqueo, commit y rollback.
+async function crearEnConexion(conexion, datosTurno) {
+    validarDatosAlta(datosTurno);
+    const { fecha_turno, hora_turno, dni_paciente, id_practica, id_equipo,
+        matricula_medico, id_disponibilidad } = datosTurno;
+    const [horas, minutosHora, segundosHora = 0] = hora_turno.split(':').map(Number);
+    const inicio = horas * 60 + minutosHora + segundosHora / 60;
+    const diaNumero = new Date(fecha_turno + 'T00:00:00Z').getUTCDay();
+    const dia = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][diaNumero];
+    const cierre = diaNumero === 6 ? 14 * 60 : 20 * 60;
+    // 9. Verificar paciente
+    await verificarPaciente(conexion, dni_paciente);
+
+    // 10. Verificar práctica y duración
+    const { id_servicio, duracion, fin } = await verificarPractica(
+        conexion,
+        id_practica,
+        inicio,
+        cierre
+    );
+
+    // 11. Verificar médico
+    await verificarMedico(
+        conexion,
+        matricula_medico,
+        id_practica,
+        id_servicio
+    );
+
+    // 12. Verificar equipo
+    await verificarEquipo(
+        conexion,
+        id_equipo,
+        id_practica,
+        id_servicio
+    );
+
+    // 13. Verificar disponibilidad médica
+    await verificarDisponibilidad(
+        conexion,
+        id_disponibilidad,
+        matricula_medico,
+        dia,
         inicio,
         fin
-        );
+    );
+
+    // Los bloqueos de agenda se comprueban bajo el mismo bloqueo y conexión.
+    await bloqueoAgendaService.verificarHorarioNoBloqueado(
+        conexion, Number(matricula_medico), fecha_turno, hora_turno, duracion
+    );
+
+    // 14. Verificar superposiciones
+
+    await verificarSuperposiciones(
+    conexion,
+    fecha_turno,
+    id_equipo,
+    matricula_medico,
+    dni_paciente,
+    inicio,
+    fin
+    );
 
 
-        // 15. Insertar turno y asociar médico
-        const resultado = await insertarTurno(
-            conexion,
-            datosTurno
-        );
+    // 15. Insertar turno y asociar médico
+    const resultado = await insertarTurno(
+        conexion,
+        datosTurno
+    );
+    return resultado;
+}
 
-        // 16. Confirmar transacción
-        await conexion.commit();
-        transaccion = false;
-
-        return resultado;
-
-    } catch (error) {
-        throw error;
-
-    } finally {
-        // Revertir cambios si algo falló
-        if (conexion) {
-            try {
-                if (transaccion) {
-                    await conexion.rollback();
-                }
-            } finally {
-                try {
-                    if (bloqueo) {
-                        await conexion.query(
-                            "SELECT RELEASE_LOCK('consultorio_reservas')"
-                        );
-                    }
-                } finally {
-                    conexion.release();
-                }
-            }
-        }
-    }
+async function crear(datosTurno) {
+    validarDatosAlta(datosTurno);
+    return conTransaccionAgenda(conexion => crearEnConexion(conexion, datosTurno));
 }
 
 
@@ -617,5 +589,8 @@ module.exports = {
     obtenerPorId,
     crear,
     obtenerMisTurnosMedico,
+    obtenerMisTurnosPaciente,
+    crearEnConexion,
+    validarDatosAlta,
 };
 

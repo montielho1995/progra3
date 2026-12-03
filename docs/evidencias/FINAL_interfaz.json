@@ -1,0 +1,50 @@
+{
+  "tipo": "Verificación manual de interfaz mediante navegador",
+  "fecha_registro": "2026-12-03T02:52:00.982002+00:00",
+  "entorno": "Base temporal con datos ficticios; no se usaron cuentas ni turnos habituales.",
+  "casos": [
+    {
+      "caso": "Ingreso con cuenta ficticia",
+      "observado": "Se abrió recepción y se cargaron tres reservas.",
+      "correcto": true
+    },
+    {
+      "caso": "SC-001 confirmación disponible",
+      "observado": "Turno 1 Confirmado y mensaje de éxito visible.",
+      "correcto": true
+    },
+    {
+      "caso": "SC-001 rechazo por superposición",
+      "observado": "Turno 2 siguió Reservado y se mostró el motivo del conflicto.",
+      "correcto": true
+    },
+    {
+      "caso": "SC-002 cancelación",
+      "observado": "Turno 1 Cancelado y mensaje de éxito visible.",
+      "correcto": true
+    },
+    {
+      "caso": "SC-003 vista previa",
+      "observado": "Identificó un turno afectado y lo mostró sin cambios antes de confirmar.",
+      "correcto": true
+    },
+    {
+      "caso": "SC-003 aplicación",
+      "observado": "Bloqueo 1 registrado con motivo; turno 2 Cancelado y resultado consultable.",
+      "correcto": true
+    },
+    {
+      "caso": "SC-004 rechazo",
+      "observado": "Lote en período bloqueado: creadas 0, motivo visible y entradas conservadas.",
+      "correcto": true
+    },
+    {
+      "caso": "SC-004 éxito",
+      "observado": "Lote con dos horarios consecutivos: solicitadas 2, creadas 2, IDs 4 y 5 visibles.",
+      "correcto": true
+    }
+  ],
+  "total": 8,
+  "correcto": true,
+  "alcance": "Registra lo observado en pantalla; las respuestas HTTP, estados SQL y carreras simultáneas se verifican por separado en FINAL_resultados.json."
+}

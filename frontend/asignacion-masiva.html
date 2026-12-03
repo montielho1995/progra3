@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignación masiva de turnos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <style>
+        .asignaciones-masivas main { max-width: 1240px; margin: 0 auto; padding: 28px 20px; }
+        .asignaciones-masivas h1 { color: #124a80; margin-bottom: 8px; }
+        .asignaciones-masivas h2 { color: #124a80; margin-bottom: 12px; }
+        .asignaciones-masivas .panel-masivo { margin: 20px 0; padding: 22px; background: #fff; border: 1px solid #dbe7ef; border-radius: 12px; }
+        .asignaciones-masivas .navegacion-masiva { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+        .asignaciones-masivas .navegacion-masiva a { color: #124a80; }
+        .asignaciones-masivas .navegacion-masiva button { margin: 0; }
+        .asignaciones-masivas .politica-lote { margin: 10px 0; }
+        .asignaciones-masivas .ayuda-lote { color: #52657a; font-size: 14px; margin: 8px 0; }
+        .asignaciones-masivas #grupoAsignaciones { border: 0; padding: 0; min-width: 0; }
+        .asignaciones-masivas .asignacion { border: 1px solid #cbd5e1; padding: 16px; margin: 18px 0; border-radius: 8px; min-width: 0; }
+        .asignaciones-masivas .asignacion legend { padding: 0 8px; color: #124a80; font-weight: bold; }
+        .asignaciones-masivas .campos-asignacion { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+        .asignaciones-masivas .campo-asignacion label { display: block; margin-bottom: 5px; }
+        .asignaciones-masivas .campo-asignacion select { font-size: 14px; }
+        .asignaciones-masivas .acciones-lote { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .asignaciones-masivas .boton-secundario { background: #52657a; }
+        .asignaciones-masivas .boton-quitar { background: #8c3542; padding: 8px 12px; font-size: 14px; }
+        .asignaciones-masivas .fila-invalida { border: 2px solid #b02a37; }
+        .asignaciones-masivas .error-asignacion { color: #b02a37; font-weight: bold; margin-top: 8px; }
+        .asignaciones-masivas #mensajeLote { margin: 12px 0; font-weight: bold; }
+        .asignaciones-masivas #mensajeLote[data-tipo="error"] { color: #b02a37; }
+        .asignaciones-masivas #mensajeLote[data-tipo="exito"] { color: #146c43; }
+        .asignaciones-masivas .tabla-resumen { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+        .asignaciones-masivas .tabla-resumen th, .asignaciones-masivas .tabla-resumen td { text-align: left; padding: 10px; border: 1px solid #dbe7ef; }
+        .asignaciones-masivas .tabla-resumen th { background: #eaf3fa; }
+        .asignaciones-masivas .contenedor-resumen { overflow-x: auto; }
+        @media (max-width: 900px) { .asignaciones-masivas .campos-asignacion { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .asignaciones-masivas .campos-asignacion { grid-template-columns: 1fr; } .asignaciones-masivas .panel-masivo { padding: 14px; } }
+    </style>
+</head>
+<body class="asignaciones-masivas">
+    <main>
+        <h1>Asignación masiva de turnos</h1>
+        <p id="bienvenidaMasiva">Verificando sesión...</p>
+        <nav class="navegacion-masiva" aria-label="Navegación del panel">
+            <a id="volverPanel" href="dashboard.html">Volver al panel</a>
+            <button type="button" id="cerrarSesionMasiva">Cerrar sesión</button>
+        </nav>
+
+        <section class="panel-masivo" aria-labelledby="tituloLote">
+            <h2 id="tituloLote">Registrar varias asignaciones</h2>
+            <p class="politica-lote"><strong>Política de procesamiento: todo o nada.</strong> Si una asignación presenta un error o un conflicto, no se guarda ningún turno del lote.</p>
+            <p class="ayuda-lote">Ingresá entre 1 y 50 asignaciones. Los pacientes deben estar registrados. Las opciones se obtienen de los catálogos de la base de datos.</p>
+            <p class="ayuda-lote">La disponibilidad, los bloqueos de agenda y las compatibilidades se vuelven a controlar en el servidor al guardar.</p>
+            <p id="mensajeLote" role="status" aria-live="polite">Cargando las opciones disponibles...</p>
+
+            <form id="formAsignaciones">
+                <fieldset id="grupoAsignaciones" disabled>
+                    <div id="asignaciones"></div>
+                    <div class="acciones-lote">
+                        <button type="button" id="agregarAsignacion" class="boton-secundario">Agregar asignación</button>
+                        <button type="submit" id="guardarAsignaciones">Guardar lote completo</button>
+                        <span id="cantidadAsignaciones" aria-live="polite"></span>
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+
+        <section id="resultadoLote" class="panel-masivo" aria-labelledby="tituloResultado" hidden>
+            <h2 id="tituloResultado">Resultado de la operación</h2>
+            <p id="resumenLote"></p>
+            <div class="contenedor-resumen">
+                <table class="tabla-resumen">
+                    <thead><tr><th scope="col">Asignación</th><th scope="col">Paciente</th><th scope="col">Fecha y hora</th><th scope="col">Resultado</th></tr></thead>
+                    <tbody id="filasResultado"></tbody>
+                </table>
+            </div>
+            <button type="button" id="nuevoLote" class="boton-secundario">Preparar otro lote</button>
+        </section>
+    </main>
+    <script src="js/asignacion-masiva.js"></script>
+</body>
+</html>

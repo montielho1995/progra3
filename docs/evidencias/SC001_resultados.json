@@ -1,0 +1,335 @@
+{
+  "solicitud": "SC-001",
+  "inicio": "2026-12-03T01:19:33.618Z",
+  "entorno_aislado": true,
+  "descripcion": "HTTP, autenticación y MySQL reales; sin mocks ni credenciales en el reporte.",
+  "fecha_turnos": "2026-12-14",
+  "casos": [
+    {
+      "nombre": "Confirmación disponible",
+      "correcto": true,
+      "duracion_ms": 52,
+      "http": [
+        200
+      ],
+      "antes": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "total_turnos": 1,
+        "total_confirmados": 0
+      },
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-02 22:19:37",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "total_turnos": 1,
+        "total_confirmados": 1
+      }
+    },
+    {
+      "nombre": "Confirmación repetida",
+      "correcto": true,
+      "duracion_ms": 36,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "nombre": "Turno inexistente",
+      "correcto": true,
+      "duracion_ms": 32,
+      "http": [
+        404
+      ]
+    },
+    {
+      "nombre": "Identificadores inválidos",
+      "correcto": true,
+      "duracion_ms": 81,
+      "http": [
+        400,
+        400,
+        400,
+        400
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "nombre": "Médico no asignado",
+      "correcto": true,
+      "duracion_ms": 19,
+      "http": [
+        400
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "nombre": "Estado cancelado",
+      "correcto": true,
+      "duracion_ms": 32,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "nombre": "Mismo horario ya confirmado",
+      "correcto": true,
+      "duracion_ms": 35,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true,
+      "total_confirmados": 1
+    },
+    {
+      "nombre": "Superposición parcial ya confirmada",
+      "correcto": true,
+      "duracion_ms": 32,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true,
+      "total_confirmados": 1
+    },
+    {
+      "nombre": "Turnos consecutivos permitidos",
+      "correcto": true,
+      "duracion_ms": 34,
+      "http": [
+        200
+      ],
+      "total_confirmados": 2,
+      "intervalos_consecutivos": true
+    },
+    {
+      "nombre": "Otro médico en el mismo horario",
+      "correcto": true,
+      "duracion_ms": 35,
+      "http": [
+        200
+      ],
+      "total_confirmados": 2,
+      "medicos_distintos": true
+    },
+    {
+      "nombre": "Otra fecha del mismo médico",
+      "correcto": true,
+      "duracion_ms": 32,
+      "http": [
+        200
+      ],
+      "total_confirmados": 2,
+      "fechas_distintas": true
+    },
+    {
+      "nombre": "Dos operadores confirman reservas incompatibles simultáneamente",
+      "correcto": true,
+      "duracion_ms": 49,
+      "http": [
+        200,
+        409
+      ],
+      "latencias_ms": [
+        23,
+        31
+      ],
+      "solicitudes": [
+        {
+          "operador": "A",
+          "recibido": "2026-12-03T01:19:38.253Z"
+        },
+        {
+          "operador": "B",
+          "recibido": "2026-12-03T01:19:38.255Z"
+        }
+      ],
+      "respuestas": [
+        {
+          "http": 200,
+          "mensaje": "Turno confirmado correctamente"
+        },
+        {
+          "http": 409,
+          "mensaje": "El médico ya tiene otro turno confirmado que se superpone con ese horario."
+        }
+      ],
+      "ambas_recibidas_antes_de_liberar": true,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-02 22:19:38",
+            "medico_confirmacion": 101
+          },
+          {
+            "id_turno": 2,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 2,
+            "id_disponibilidad": 1
+          }
+        ],
+        "total_turnos": 2,
+        "total_confirmados": 1
+      },
+      "bloqueo_liberado": true
+    },
+    {
+      "nombre": "Dos operadores confirman el mismo turno simultáneamente",
+      "correcto": true,
+      "duracion_ms": 53,
+      "http": [
+        200,
+        409
+      ],
+      "latencias_ms": [
+        40,
+        36
+      ],
+      "solicitudes": [
+        {
+          "operador": "A",
+          "recibido": "2026-12-03T01:19:38.308Z"
+        },
+        {
+          "operador": "B",
+          "recibido": "2026-12-03T01:19:38.310Z"
+        }
+      ],
+      "respuestas": [
+        {
+          "http": 200,
+          "mensaje": "Turno confirmado correctamente"
+        },
+        {
+          "http": 409,
+          "mensaje": "Solo se puede confirmar un turno Reservado."
+        }
+      ],
+      "ambas_recibidas_antes_de_liberar": true,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-02 22:19:38",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "total_turnos": 1,
+        "total_confirmados": 1
+      },
+      "bloqueo_liberado": true
+    },
+    {
+      "nombre": "Acceso sin autenticación",
+      "correcto": true,
+      "duracion_ms": 24,
+      "http": [
+        401
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "nombre": "Rol paciente sin permiso",
+      "correcto": true,
+      "duracion_ms": 17,
+      "http": [
+        403
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "nombre": "Error real de SQL revierte y libera el bloqueo",
+      "correcto": true,
+      "duracion_ms": 74,
+      "http": [
+        500,
+        200
+      ],
+      "error_sql_real": "SIGNAL SQLSTATE 45000",
+      "sin_cambios_ante_error": true,
+      "bloqueo_liberado": true,
+      "reintento_valido": true
+    }
+  ],
+  "limpieza": {
+    "servidor_cerrado": true,
+    "pool_cerrado": true,
+    "conexiones_auxiliares_cerradas": true,
+    "observacion_cerrada": true,
+    "base_temporal_eliminada": true,
+    "base_temporal_retirada": true,
+    "administracion_cerrada": true,
+    "correcta": true
+  },
+  "correcto": true,
+  "consultas_verificacion": [
+    "SELECT id_turno, estado_turno, fecha_confirmacion, medico_confirmacion FROM turno ORDER BY id_turno;",
+    "SELECT matricula_medico, id_turno, id_disponibilidad FROM registra ORDER BY id_turno, matricula_medico;",
+    "SELECT COUNT(*) FROM turno WHERE estado_turno = 'Confirmado';",
+    "SELECT GET_LOCK(?, 0) AS obtenido; SELECT RELEASE_LOCK(?) AS liberado;"
+  ],
+  "fin": "2026-12-03T01:19:38.578Z",
+  "resumen": {
+    "total": 16,
+    "satisfactorios": 16,
+    "fallidos": 0
+  }
+}

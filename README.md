@@ -4,7 +4,24 @@ Proyecto académico de Programación III para gestionar turnos de un consultorio
 
 Permite reservar, consultar, confirmar, cancelar y reprogramar turnos. Las operaciones protegidas utilizan autenticación JWT y autorización por roles.
 
-## Funcionalidad de la entrega
+## Final SC-001 a SC-004
+
+Implementación individual de Hernan Octavio MONTIEL. Rama local `final-sc001-sc004`.
+
+| Solicitud | Resultado |
+| --- | --- |
+| SC-001 | Confirmación protegida ante solicitudes simultáneas; rechazo de superposiciones con HTTP 409. |
+| SC-002 | Cancelación consistente, rechazo de repetidas y recuperación del horario. |
+| SC-003 | Bloqueo de agenda con vista previa, cancelación atómica de afectados y auditoría del motivo. |
+| SC-004 | Asignación de 1 a 50 turnos con política todo o nada y resumen de resultados. |
+
+Consultar el [informe técnico y las instrucciones de ejecución](docs/FINAL_SC001_SC004.md).
+Las pruebas reales aprobaron **45/45 casos**: [resultados HTTP y SQL](docs/evidencias/FINAL_resultados.json)
+y [verificación de las pantallas](docs/evidencias/FINAL_interfaz.json).
+La migración de SC-003 se aplica con `npm run migrar` antes de iniciar esta versión.
+La publicación de estos cambios locales en GitHub se realiza por separado.
+
+## Funcionalidades anteriores del sistema
 
 ### Validación al crear un turno
 
@@ -46,7 +63,9 @@ backend/
   controllers/     Respuestas HTTP y coordinación de operaciones
   middlewares/     Validaciones, JWT, roles y manejo de errores
   routes/          Rutas de autenticación, turnos y pacientes
-  services/        Lógica de turnos y verificación de credenciales
+  services/        Reglas de turnos, bloqueos, lotes y autenticación
+  utils/           Errores y transacción compartida de agenda
+  tests/           Integración real con base temporal
   package.json
   package-lock.json
   scripts/
@@ -65,7 +84,8 @@ docs/
   PRUEBAS.md
   SUBIR_A_GITHUB.md
 database/
-  schema.sql       Estructura de 14 tablas, sin registros ni cuentas
+  schema.sql       Estructura base de 14 tablas, sin registros ni cuentas
+  migrations/      Tablas de bloqueos y auditoría de SC-003
 ```
 
 ## Requisitos
@@ -109,6 +129,7 @@ Desde la carpeta raíz del proyecto:
 ```text
 cd backend
 npm ci
+npm run migrar
 npm start
 ```
 
@@ -148,9 +169,12 @@ Las peticiones protegidas utilizan el encabezado `Authorization: Bearer <token>`
 
 Consultar [las comprobaciones realizadas y el procedimiento manual](docs/PRUEBAS.md). Los resultados aislados con dependencias simuladas no sustituyen las pruebas integradas de interfaz, API y base de datos ni las capturas reales de la entrega.
 
-`npm test` mantiene el mensaje de prueba sin implementar del archivo `package.json`; actualmente no ejecuta una suite automatizada.
+`npm test` y `npm run test:final` ejecutan la integración de las cuatro solicitudes (45 casos).
+`npm run test:sc001` conserva la suite específica de confirmaciones.
+Requieren MySQL configurado y `TEST_ALLOW_DATABASE_CREATE=1`: crean y eliminan exclusivamente
+una base temporal de pruebas. Los resultados del parcial se documentan por separado en `docs/PRUEBAS.md`.
 
-## Entrega en Google Classroom
+## Antecedente de entrega del parcial
 
 Para publicar el código preparado, seguir [los pasos para subirlo a GitHub](docs/SUBIR_A_GITHUB.md).
 

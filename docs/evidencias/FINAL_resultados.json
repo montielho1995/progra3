@@ -1,0 +1,1350 @@
+{
+  "solicitud": "SC-001 a SC-004",
+  "inicio": "2026-12-03T02:55:27.806Z",
+  "entorno_aislado": true,
+  "descripcion": "HTTP, autenticación y MySQL reales; sin mocks ni credenciales en el reporte.",
+  "fecha_turnos": "2026-12-14",
+  "casos": [
+    {
+      "solicitud": "SC-001",
+      "nombre": "Confirmación disponible",
+      "correcto": true,
+      "duracion_ms": 96,
+      "http": [
+        200
+      ],
+      "antes": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 0
+      },
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-02 23:55:31",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 1
+      }
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Confirmación repetida",
+      "correcto": true,
+      "duracion_ms": 68,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Turno inexistente",
+      "correcto": true,
+      "duracion_ms": 95,
+      "http": [
+        404
+      ]
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Identificadores inválidos",
+      "correcto": true,
+      "duracion_ms": 76,
+      "http": [
+        400,
+        400,
+        400,
+        400
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Médico no asignado",
+      "correcto": true,
+      "duracion_ms": 95,
+      "http": [
+        400
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Estado cancelado",
+      "correcto": true,
+      "duracion_ms": 40,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Mismo horario ya confirmado",
+      "correcto": true,
+      "duracion_ms": 61,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true,
+      "total_confirmados": 1
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Superposición parcial ya confirmada",
+      "correcto": true,
+      "duracion_ms": 37,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true,
+      "total_confirmados": 1
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Turnos consecutivos permitidos",
+      "correcto": true,
+      "duracion_ms": 55,
+      "http": [
+        200
+      ],
+      "total_confirmados": 2,
+      "intervalos_consecutivos": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Otro médico en el mismo horario",
+      "correcto": true,
+      "duracion_ms": 37,
+      "http": [
+        200
+      ],
+      "total_confirmados": 2,
+      "medicos_distintos": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Otra fecha del mismo médico",
+      "correcto": true,
+      "duracion_ms": 50,
+      "http": [
+        200
+      ],
+      "total_confirmados": 2,
+      "fechas_distintas": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Dos operadores confirman reservas incompatibles simultáneamente",
+      "correcto": true,
+      "duracion_ms": 114,
+      "http": [
+        409,
+        200
+      ],
+      "latencias_ms": [
+        80,
+        68
+      ],
+      "solicitudes": [
+        {
+          "operador": "B",
+          "metodo": "PATCH",
+          "ruta": "/api/turnos/2/confirmar",
+          "recibido": "2026-12-03T02:55:32.436Z"
+        },
+        {
+          "operador": "A",
+          "metodo": "PATCH",
+          "ruta": "/api/turnos/1/confirmar",
+          "recibido": "2026-12-03T02:55:32.451Z"
+        }
+      ],
+      "respuestas": [
+        {
+          "http": 409,
+          "mensaje": "El médico ya tiene otro turno confirmado que se superpone con ese horario."
+        },
+        {
+          "http": 200,
+          "mensaje": "Turno confirmado correctamente"
+        }
+      ],
+      "ambas_recibidas_antes_de_liberar": true,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 2,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-02 23:55:32",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 2,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 2,
+        "total_confirmados": 1
+      },
+      "bloqueo_liberado": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Dos operadores confirman el mismo turno simultáneamente",
+      "correcto": true,
+      "duracion_ms": 52,
+      "http": [
+        409,
+        200
+      ],
+      "latencias_ms": [
+        30,
+        24
+      ],
+      "solicitudes": [
+        {
+          "operador": "B",
+          "metodo": "PATCH",
+          "ruta": "/api/turnos/1/confirmar",
+          "recibido": "2026-12-03T02:55:32.523Z"
+        },
+        {
+          "operador": "A",
+          "metodo": "PATCH",
+          "ruta": "/api/turnos/1/confirmar",
+          "recibido": "2026-12-03T02:55:32.525Z"
+        }
+      ],
+      "respuestas": [
+        {
+          "http": 409,
+          "mensaje": "Solo se puede confirmar un turno Reservado."
+        },
+        {
+          "http": 200,
+          "mensaje": "Turno confirmado correctamente"
+        }
+      ],
+      "ambas_recibidas_antes_de_liberar": true,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-02 23:55:32",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 1
+      },
+      "bloqueo_liberado": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Acceso sin autenticación",
+      "correcto": true,
+      "duracion_ms": 22,
+      "http": [
+        401
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Rol paciente sin permiso",
+      "correcto": true,
+      "duracion_ms": 31,
+      "http": [
+        403
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Error real de SQL revierte y libera el bloqueo",
+      "correcto": true,
+      "duracion_ms": 85,
+      "http": [
+        500,
+        200
+      ],
+      "error_sql_real": "SIGNAL SQLSTATE 45000",
+      "sin_cambios_ante_error": true,
+      "bloqueo_liberado": true,
+      "reintento_valido": true
+    },
+    {
+      "solicitud": "SC-001",
+      "nombre": "Reserva heredada sin médico se informa y no puede confirmarse",
+      "correcto": true,
+      "duracion_ms": 50,
+      "http": [
+        200,
+        400
+      ],
+      "matricula_ausente": true,
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Cancelación de Reservado conserva historial",
+      "correcto": true,
+      "duracion_ms": 33,
+      "http": [
+        200
+      ],
+      "antes": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 0
+      },
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 0
+      },
+      "historial_conservado": true
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Cancelación de Confirmado conserva historial",
+      "correcto": true,
+      "duracion_ms": 31,
+      "http": [
+        200
+      ],
+      "antes": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-14 08:00:00",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 1
+      },
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-14 08:00:00",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 0
+      },
+      "historial_conservado": true
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Cancelación repetida y estado no cancelable",
+      "correcto": true,
+      "duracion_ms": 32,
+      "http": [
+        409,
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Cancelación inexistente e identificadores inválidos",
+      "correcto": true,
+      "duracion_ms": 63,
+      "http": [
+        404,
+        400,
+        400,
+        400
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Dos operadores cancelan el mismo turno simultáneamente",
+      "correcto": true,
+      "duracion_ms": 38,
+      "http": [
+        200,
+        409
+      ],
+      "solicitudes": [
+        {
+          "operador": "A",
+          "metodo": "PATCH",
+          "ruta": "/api/turnos/1/cancelar",
+          "recibido": "2026-12-03T02:55:32.920Z"
+        },
+        {
+          "operador": "B",
+          "metodo": "PATCH",
+          "ruta": "/api/turnos/1/cancelar",
+          "recibido": "2026-12-03T02:55:32.923Z"
+        }
+      ],
+      "ambas_recibidas_antes_de_liberar": true,
+      "respuestas": [
+        {
+          "http": 200,
+          "mensaje": "Turno cancelado correctamente; el horario puede volver a asignarse."
+        },
+        {
+          "http": 409,
+          "mensaje": "El turno ya está cancelado."
+        }
+      ],
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-14 08:00:00",
+            "medico_confirmacion": 101
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 0
+      },
+      "bloqueo_liberado": true
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Cancelar recupera disponibilidad y permite nueva asignación",
+      "correcto": true,
+      "duracion_ms": 138,
+      "http": [
+        200,
+        200,
+        201
+      ],
+      "horario_recuperado": true,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 3,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 3,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 2,
+        "total_confirmados": 0
+      }
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Error SQL al cancelar revierte y permite reintento",
+      "correcto": true,
+      "duracion_ms": 78,
+      "http": [
+        500,
+        200
+      ],
+      "error_sql_real": true,
+      "sin_cambios_ante_error": true,
+      "bloqueo_liberado": true
+    },
+    {
+      "solicitud": "SC-002",
+      "nombre": "Autenticación y permisos de cancelación",
+      "correcto": true,
+      "duracion_ms": 43,
+      "http": [
+        401,
+        403
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Vista previa identifica superposición parcial y respeta fronteras",
+      "correcto": true,
+      "duracion_ms": 37,
+      "http": [
+        200
+      ],
+      "ids_afectados": [
+        1,
+        2
+      ],
+      "sin_modificaciones": true,
+      "fronteras_excluidas": [
+        3,
+        4
+      ],
+      "medico_distinto_excluido": 5,
+      "cancelado_excluido": 6
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Bloqueo cancela afectados, conserva historial y registra auditoría",
+      "correcto": true,
+      "duracion_ms": 111,
+      "http": [
+        200,
+        201,
+        200,
+        200
+      ],
+      "antes": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Confirmado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-14 08:00:00",
+            "medico_confirmacion": 101
+          },
+          {
+            "id_turno": 2,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:30:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 3,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "10:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 2,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 3,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 3,
+        "total_confirmados": 1
+      },
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-14 08:00:00",
+            "medico_confirmacion": 101
+          },
+          {
+            "id_turno": 2,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:30:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 3,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "10:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 2,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 3,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [
+          {
+            "id_bloqueo": 1,
+            "matricula_medico": 101,
+            "desde": "2026-12-14 09:15:00",
+            "hasta": "2026-12-14 10:00:00",
+            "motivo": "Ausencia ficticia de prueba",
+            "creado_por": 1
+          }
+        ],
+        "auditorias": [
+          {
+            "id_bloqueo": 1,
+            "id_turno": 1,
+            "estado_anterior": "Confirmado",
+            "fecha_confirmacion_anterior": "2026-12-14 08:00:00",
+            "medico_confirmacion_anterior": 101
+          },
+          {
+            "id_bloqueo": 1,
+            "id_turno": 2,
+            "estado_anterior": "Reservado",
+            "fecha_confirmacion_anterior": null,
+            "medico_confirmacion_anterior": null
+          }
+        ],
+        "total_turnos": 3,
+        "total_confirmados": 0
+      },
+      "auditoria_conservada": true
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Agenda bloqueada rechaza alta y permite el límite final y otro médico",
+      "correcto": true,
+      "duracion_ms": 89,
+      "http": [
+        201,
+        409,
+        201,
+        201
+      ],
+      "frontera_final_permitida": true,
+      "medico_distinto_permitido": true,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 7,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "10:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 8,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 7,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 102,
+            "id_turno": 8,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [
+          {
+            "id_bloqueo": 2,
+            "matricula_medico": 101,
+            "desde": "2026-12-14 09:00:00",
+            "hasta": "2026-12-14 10:00:00",
+            "motivo": "Ausencia ficticia de prueba",
+            "creado_por": 1
+          }
+        ],
+        "auditorias": [],
+        "total_turnos": 2,
+        "total_confirmados": 0
+      }
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "La disponibilidad omite horarios bloqueados",
+      "correcto": true,
+      "duracion_ms": 68,
+      "http": [
+        200,
+        200
+      ],
+      "omitidos": [
+        "09:00",
+        "09:30"
+      ],
+      "frontera_permitida": "10:00"
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Bloqueo impide reprogramar y confirmar una reserva heredada dentro del período",
+      "correcto": true,
+      "duracion_ms": 101,
+      "http": [
+        409,
+        409
+      ],
+      "sin_modificaciones_ante_rechazo": true,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "11:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 2,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 2,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [
+          {
+            "id_bloqueo": 4,
+            "matricula_medico": 101,
+            "desde": "2026-12-14 09:00:00",
+            "hasta": "2026-12-14 10:00:00",
+            "motivo": "Ausencia ficticia de prueba",
+            "creado_por": 1
+          }
+        ],
+        "auditorias": [],
+        "total_turnos": 2,
+        "total_confirmados": 0
+      }
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Bloqueo duplicado se rechaza sin cambios",
+      "correcto": true,
+      "duracion_ms": 73,
+      "http": [
+        409,
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Vista previa obsoleta obliga a consultar nuevamente",
+      "correcto": true,
+      "duracion_ms": 88,
+      "http": [
+        200,
+        409
+      ],
+      "sin_modificaciones": true,
+      "requiere_actualizar_vista_previa": true
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Datos inválidos de bloqueo y médico inexistente",
+      "correcto": true,
+      "duracion_ms": 91,
+      "http": [
+        400,
+        400,
+        404,
+        400,
+        400,
+        400
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Error al registrar auditoría revierte bloqueo y cancelaciones",
+      "correcto": true,
+      "duracion_ms": 96,
+      "http": [
+        500,
+        201
+      ],
+      "error_sql_real": true,
+      "sin_cambios_ante_error": true,
+      "bloqueo_liberado": true,
+      "despues_del_reintento": {
+        "turnos": [
+          {
+            "id_turno": 1,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": "2026-12-14 08:00:00",
+            "medico_confirmacion": 101
+          },
+          {
+            "id_turno": 2,
+            "estado_turno": "Cancelado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:30:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 1,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 2,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [
+          {
+            "id_bloqueo": 7,
+            "matricula_medico": 101,
+            "desde": "2026-12-14 09:00:00",
+            "hasta": "2026-12-14 10:00:00",
+            "motivo": "Ausencia ficticia de prueba",
+            "creado_por": 1
+          }
+        ],
+        "auditorias": [
+          {
+            "id_bloqueo": 7,
+            "id_turno": 1,
+            "estado_anterior": "Confirmado",
+            "fecha_confirmacion_anterior": "2026-12-14 08:00:00",
+            "medico_confirmacion_anterior": 101
+          },
+          {
+            "id_bloqueo": 7,
+            "id_turno": 2,
+            "estado_anterior": "Reservado",
+            "fecha_confirmacion_anterior": null,
+            "medico_confirmacion_anterior": null
+          }
+        ],
+        "total_turnos": 2,
+        "total_confirmados": 0
+      }
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Alta y bloqueo simultáneos mantienen una agenda coherente",
+      "correcto": true,
+      "duracion_ms": 55,
+      "http": [
+        201,
+        409
+      ],
+      "solicitudes": [
+        {
+          "operador": "A",
+          "metodo": "POST",
+          "ruta": "/api/turnos",
+          "recibido": "2026-12-03T02:55:33.986Z"
+        },
+        {
+          "operador": "B",
+          "metodo": "POST",
+          "ruta": "/api/bloqueos",
+          "recibido": "2026-12-03T02:55:33.987Z"
+        }
+      ],
+      "ambas_recibidas_antes_de_liberar": true,
+      "respuestas": [
+        {
+          "http": 201,
+          "mensaje": "Turno creado correctamente"
+        },
+        {
+          "http": 409,
+          "mensaje": "La agenda cambió desde la vista previa. Consultá nuevamente los turnos afectados"
+        }
+      ],
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 10,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 10,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 1,
+        "total_confirmados": 0
+      },
+      "estado_final_coherente": true,
+      "bloqueo_liberado": true
+    },
+    {
+      "solicitud": "SC-003",
+      "nombre": "Autenticación y permisos de bloqueo",
+      "correcto": true,
+      "duracion_ms": 80,
+      "http": [
+        401,
+        403,
+        401,
+        403
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Lote válido registra varias asignaciones con resumen",
+      "correcto": true,
+      "duracion_ms": 38,
+      "http": [
+        201
+      ],
+      "total_solicitados": 2,
+      "total_creados": 2,
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 11,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 12,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "10:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 11,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 12,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 2,
+        "total_confirmados": 0
+      }
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Segunda asignación inválida revierte el lote completo",
+      "correcto": true,
+      "duracion_ms": 44,
+      "http": [
+        400
+      ],
+      "indice_rechazado": 2,
+      "total_creados": 0,
+      "sin_modificaciones": true,
+      "bloqueo_liberado": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Duplicados y conflictos internos de médico, paciente y equipo se rechazan",
+      "correcto": true,
+      "duracion_ms": 135,
+      "http": [
+        409,
+        409,
+        409,
+        409
+      ],
+      "conflictos": [
+        "duplicado",
+        "médico",
+        "paciente",
+        "equipo"
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Lote incompatible con una reserva existente no modifica registros",
+      "correcto": true,
+      "duracion_ms": 41,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Estructuras malformadas y exceso de asignaciones devuelven 400",
+      "correcto": true,
+      "duracion_ms": 111,
+      "http": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Error SQL en el segundo INSERT revierte turnos y relaciones del lote",
+      "correcto": true,
+      "duracion_ms": 71,
+      "http": [
+        500,
+        201
+      ],
+      "error_sql_real": true,
+      "indice_rechazado": 2,
+      "sin_cambios_ante_error": true,
+      "bloqueo_liberado": true,
+      "reintento_valido": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Dos lotes incompatibles simultáneos completan solamente uno",
+      "correcto": true,
+      "duracion_ms": 64,
+      "http": [
+        201,
+        409
+      ],
+      "solicitudes": [
+        {
+          "operador": "A",
+          "metodo": "POST",
+          "ruta": "/api/asignaciones-masivas",
+          "recibido": "2026-12-03T02:55:34.544Z"
+        },
+        {
+          "operador": "B",
+          "metodo": "POST",
+          "ruta": "/api/asignaciones-masivas",
+          "recibido": "2026-12-03T02:55:34.546Z"
+        }
+      ],
+      "ambas_recibidas_antes_de_liberar": true,
+      "respuestas": [
+        {
+          "http": 201,
+          "mensaje": "Todas las asignaciones se registraron correctamente."
+        },
+        {
+          "http": 409,
+          "mensaje": "Asignación 1: El paciente ya tiene un turno superpuesto"
+        }
+      ],
+      "despues": {
+        "turnos": [
+          {
+            "id_turno": 21,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "09:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          },
+          {
+            "id_turno": 22,
+            "estado_turno": "Reservado",
+            "fecha_turno": "2026-12-14",
+            "hora_turno": "10:00:00",
+            "fecha_confirmacion": null,
+            "medico_confirmacion": null
+          }
+        ],
+        "relaciones": [
+          {
+            "matricula_medico": 101,
+            "id_turno": 21,
+            "id_disponibilidad": 1
+          },
+          {
+            "matricula_medico": 101,
+            "id_turno": 22,
+            "id_disponibilidad": 1
+          }
+        ],
+        "bloqueos": [],
+        "auditorias": [],
+        "total_turnos": 2,
+        "total_confirmados": 0
+      },
+      "un_solo_lote_completo": true,
+      "bloqueo_liberado": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Lote respeta los bloqueos de agenda sin registros parciales",
+      "correcto": true,
+      "duracion_ms": 72,
+      "http": [
+        409
+      ],
+      "sin_modificaciones": true
+    },
+    {
+      "solicitud": "SC-004",
+      "nombre": "Autenticación y permisos de asignación masiva",
+      "correcto": true,
+      "duracion_ms": 37,
+      "http": [
+        401,
+        403
+      ],
+      "sin_modificaciones": true
+    }
+  ],
+  "limpieza": {
+    "servidor_cerrado": true,
+    "pool_cerrado": true,
+    "conexiones_auxiliares_cerradas": true,
+    "observacion_cerrada": true,
+    "base_temporal_eliminada": true,
+    "base_temporal_retirada": true,
+    "administracion_cerrada": true,
+    "correcta": true
+  },
+  "correcto": true,
+  "consultas_verificacion": [
+    "SELECT id_turno, estado_turno, fecha_confirmacion, medico_confirmacion FROM turno ORDER BY id_turno;",
+    "SELECT matricula_medico, id_turno, id_disponibilidad FROM registra ORDER BY id_turno, matricula_medico;",
+    "SELECT COUNT(*) FROM turno WHERE estado_turno = 'Confirmado';",
+    "SELECT GET_LOCK(?, 0) AS obtenido; SELECT RELEASE_LOCK(?) AS liberado;"
+  ],
+  "fin": "2026-12-03T02:55:34.857Z",
+  "resumen_por_solicitud": {
+    "SC-001": {
+      "total": 17,
+      "satisfactorios": 17,
+      "fallidos": 0
+    },
+    "SC-002": {
+      "total": 8,
+      "satisfactorios": 8,
+      "fallidos": 0
+    },
+    "SC-003": {
+      "total": 11,
+      "satisfactorios": 11,
+      "fallidos": 0
+    },
+    "SC-004": {
+      "total": 9,
+      "satisfactorios": 9,
+      "fallidos": 0
+    }
+  },
+  "resumen": {
+    "total": 45,
+    "satisfactorios": 45,
+    "fallidos": 0
+  }
+}

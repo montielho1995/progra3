@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloqueo temporal de agenda médica</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <style>
+        .agenda-bloqueos { max-width: 1100px; margin: 24px auto; padding: 0 18px 32px; }
+        .agenda-bloqueos nav { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 0 20px; }
+        .agenda-bloqueos section { margin: 24px 0; }
+        .agenda-bloqueos .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .agenda-bloqueos label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .agenda-bloqueos input, .agenda-bloqueos select, .agenda-bloqueos textarea { width: 100%; padding: 9px; box-sizing: border-box; }
+        .agenda-bloqueos textarea { min-height: 72px; }
+        .agenda-bloqueos .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+        .agenda-bloqueos .tabla-contenedor { overflow-x: auto; }
+        .agenda-bloqueos table { border-collapse: collapse; width: 100%; }
+        .agenda-bloqueos th, .agenda-bloqueos td { padding: 9px; border: 1px solid #ccd4dc; text-align: left; }
+        .agenda-bloqueos th { background: #edf2f6; }
+        .agenda-bloqueos .mensaje { padding: 10px 0; min-height: 20px; }
+        .agenda-bloqueos .error { color: #a12626; }
+        .agenda-bloqueos .exito { color: #17643c; }
+        .agenda-bloqueos .aviso { color: #755010; }
+        .agenda-bloqueos [hidden] { display: none; }
+    </style>
+    <script src="js/bloqueos.js" defer></script>
+</head>
+<body>
+<main class="agenda-bloqueos">
+    <h1>Bloqueo temporal de agenda médica</h1>
+    <p>Seleccioná un médico y un período para registrar una ausencia o licencia.</p>
+    <nav aria-label="Navegación de agenda">
+        <a id="volverPanelBloqueos" href="recepcion.html">Volver al panel</a>
+        <a href="asignacion-masiva.html">Asignación masiva</a>
+        <button id="cerrarSesionBloqueos" type="button">Cerrar sesión</button>
+    </nav>
+    <p id="mensajeBloqueos" class="mensaje" role="status" aria-live="polite"></p>
+
+    <section id="operacionBloqueos" hidden>
+        <h2>Nuevo bloqueo</h2>
+        <p>Se cancelarán los turnos reservados o confirmados que se superpongan con el período, incluso parcialmente. El motivo quedará registrado junto con los turnos afectados.</p>
+        <form id="formBloqueo">
+            <div class="campos">
+                <div>
+                    <label for="medicoBloqueo">Médico</label>
+                    <select id="medicoBloqueo" required><option value="">Seleccionar médico</option></select>
+                </div>
+                <div>
+                    <label for="desdeBloqueo">Desde</label>
+                    <input id="desdeBloqueo" type="datetime-local" step="60" required>
+                </div>
+                <div>
+                    <label for="hastaBloqueo">Hasta</label>
+                    <input id="hastaBloqueo" type="datetime-local" step="60" required>
+                </div>
+            </div>
+            <p>
+                <label for="motivoBloqueo">Motivo del bloqueo</label>
+                <textarea id="motivoBloqueo" maxlength="255" required></textarea>
+            </p>
+            <div class="acciones">
+                <button id="previsualizarBloqueo" type="button">Consultar turnos afectados</button>
+                <button id="confirmarBloqueo" type="submit" disabled>Confirmar bloqueo y cancelaciones</button>
+            </div>
+        </form>
+
+        <section id="seccionAfectados" hidden>
+            <h2 id="tituloAfectados">Vista previa de turnos afectados</h2>
+            <p id="resumenAfectados"></p>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead><tr><th>Turno</th><th>Paciente DNI</th><th>Fecha</th><th>Hora</th><th>Estado anterior</th><th>Estado actual</th></tr></thead>
+                    <tbody id="tablaAfectados"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Bloqueos registrados</h2>
+            <p>Podés consultar todos los bloqueos o filtrar por el médico seleccionado en el formulario.</p>
+            <div class="acciones">
+                <button id="listarBloqueosMedico" type="button">Consultar bloqueos del médico</button>
+                <button id="listarTodosBloqueos" type="button">Consultar todos</button>
+            </div>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead><tr><th>Bloqueo</th><th>Médico</th><th>Desde</th><th>Hasta</th><th>Motivo</th><th>Turnos afectados</th><th>Detalle</th></tr></thead>
+                    <tbody id="tablaBloqueos"></tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

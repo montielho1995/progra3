@@ -4,7 +4,10 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node tests/final.integration.js",
+    "test:final": "node tests/final.integration.js",
+    "test:sc001": "node tests/sc001.integration.js",
+    "migrar": "node scripts/migrar.js",
     "start": "node server.js"
   },
   "keywords": [],

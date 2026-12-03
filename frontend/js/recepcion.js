@@ -195,11 +195,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         if (!respuesta.ok) {
-            throw new Error(
+            const error = new Error(
                 datos.error ||
                 datos.mensaje ||
                 'No se pudo completar la operación'
             );
+            error.estadoHttp = respuesta.status;
+            throw error;
         }
 
         return datos;
@@ -378,9 +380,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 await leerRespuesta(respuestaDetalle);
 
             if (detalle.estado_turno !== 'Reservado') {
-                throw new Error(
+                const error = new Error(
                     'El turno ya no está en estado Reservado'
                 );
+                error.estadoHttp = 409;
+                throw error;
             }
 
             const matricula =
@@ -417,6 +421,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         } catch (error) {
             console.error('Error al confirmar turno:', error);
+            // Otro operador pudo confirmar primero. El backend decide y esta
+            // pestaña vuelve a leer el estado real, conservando el motivo del rechazo.
+            if (error.estadoHttp === 409) {
+                try { await cargarTurnos(); }
+                catch { /* Se conserva el mensaje original; el usuario puede recargar. */ }
+            }
             mensaje.textContent = error.message;
 
         } finally {
@@ -481,6 +491,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         } catch (error) {
             console.error('Error al cancelar turno:', error);
+            if (error.estadoHttp === 409) {
+                try { await cargarTurnos(); }
+                catch { /* Se conserva el motivo del rechazo. */ }
+            }
             mensaje.textContent = error.message;
 
         } finally {
@@ -986,7 +1000,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const datosPerfil =
             await leerRespuesta(respuestaPerfil);
 
-        if (datosPerfil.usuario.rol !== 'recepcionista') {
+        if (!['recepcionista', 'administrador'].includes(datosPerfil.usuario.rol)) {
             mensaje.textContent =
                 'No tenés autorización para acceder al panel de recepción.';
             return;

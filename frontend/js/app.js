@@ -270,7 +270,7 @@ const datosTurno = {
 
     medio_solicitado: "Web",
 
-    dni_paciente: dniPaciente,
+    dni_paciente: Number(dniPaciente),
 
     id_practica: Number(practica.value),
 

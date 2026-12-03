@@ -125,10 +125,10 @@ async function main() {
                 estado_turno, fecha_confirmacion, medico_confirmacion,
                 dni_paciente, id_practica, id_equipo, id_disponibilidad)
             VALUES (?, ?, ?, 'Web', ?, ?, ?, ?, 1, ?, 1)`,
-        [id, reserva.fecha || report.fecha_turnos, reserva.hora || '09:00:00', state,
-            state === 'Confirmado' ? report.fecha_turnos + ' 08:00:00' : null,
-            state === 'Confirmado' ? medico : null,
-            reserva.dni || (index % 2 === 0 ? 90000001 : 90000002), medico === 101 ? 1 : 2]);
+            [id, reserva.fecha || report.fecha_turnos, reserva.hora || '09:00:00', state,
+                state === 'Confirmado' ? report.fecha_turnos + ' 08:00:00' : null,
+                state === 'Confirmado' ? medico : null,
+                reserva.dni || (index % 2 === 0 ? 90000001 : 90000002), medico === 101 ? 1 : 2]);
         if (reserva.sin_medico !== true) {
             await observation.execute(
                 'INSERT INTO registra (matricula_medico, id_turno, id_disponibilidad) VALUES (?, ?, 1)', [medico, id]
@@ -332,8 +332,10 @@ async function main() {
         const detalleConcurrencia = (concurrente, despues) => ({
             http: concurrente.responses.map(response => response.status), solicitudes: concurrente.arrivals,
             ambas_recibidas_antes_de_liberar: concurrente.ambas_recibidas_antes_de_liberar,
-            respuestas: concurrente.responses.map(response => ({ http: response.status,
-                mensaje: response.body.error || response.body.mensaje })), despues
+            respuestas: concurrente.responses.map(response => ({
+                http: response.status,
+                mensaje: response.body.error || response.body.mensaje
+            })), despues
         });
 
         await runCase('Confirmación disponible', async () => {
@@ -431,9 +433,11 @@ async function main() {
             assert.equal(after.total_turnos, 2);
             assert.equal(after.turnos.filter(row => row.estado_turno === 'Reservado').length, 1);
             assert(await lockDisponible(), 'El bloqueo no quedó disponible al terminar.');
-            return { http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
+            return {
+                http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
                 respuestas: concurrent.responses.map(response => ({ http: response.status, mensaje: response.body.error || response.body.mensaje })),
-                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true };
+                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true
+            };
         });
         await runCase('Dos operadores confirman el mismo turno simultáneamente', async () => {
             await reset([{}]);
@@ -444,9 +448,11 @@ async function main() {
             assert.equal(after.total_confirmados, 1);
             assert.equal(after.total_turnos, 1);
             assert(await lockDisponible(), 'El bloqueo no quedó disponible al terminar.');
-            return { http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
+            return {
+                http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
                 respuestas: concurrent.responses.map(response => ({ http: response.status, mensaje: response.body.error || response.body.mensaje })),
-                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true };
+                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true
+            };
         });
         await runCase('Acceso sin autenticación', async () => {
             await reset([{}]);
@@ -488,8 +494,10 @@ async function main() {
             const retry = await confirm(1);
             assert.equal(retry.status, 200);
             assert.equal((await snapshot()).total_confirmados, 1);
-            return { http: [response.status, retry.status], error_sql_real: 'SIGNAL SQLSTATE 45000',
-                sin_cambios_ante_error: true, bloqueo_liberado: true, reintento_valido: true };
+            return {
+                http: [response.status, retry.status], error_sql_real: 'SIGNAL SQLSTATE 45000',
+                sin_cambios_ante_error: true, bloqueo_liberado: true, reintento_valido: true
+            };
         });
         await runCase('Reserva heredada sin médico se informa y no puede confirmarse', async () => {
             await reset([{ sin_medico: true }]);
@@ -619,8 +627,10 @@ async function main() {
             assert.equal(response.body.total_afectados, 2);
             assert.deepEqual([...response.body.turnos_esperados].sort((a, b) => a - b), [1, 2]);
             assert.deepEqual(await snapshot(), before);
-            return { http: [response.status], ids_afectados: response.body.turnos_esperados,
-                sin_modificaciones: true, fronteras_excluidas: [3, 4], medico_distinto_excluido: 5, cancelado_excluido: 6 };
+            return {
+                http: [response.status], ids_afectados: response.body.turnos_esperados,
+                sin_modificaciones: true, fronteras_excluidas: [3, 4], medico_distinto_excluido: 5, cancelado_excluido: 6
+            };
         });
         await runCase('Bloqueo cancela afectados, conserva historial y registra auditoría', async () => {
             await reset([
@@ -650,8 +660,10 @@ async function main() {
             verificarHttp(list, 200);
             assert.equal(detail.body.total_afectados, 2);
             assert.equal(list.body.bloqueos.length, 1);
-            return { http: [preview.status, response.status, detail.status, list.status], antes: before, despues: after,
-                auditoria_conservada: true };
+            return {
+                http: [preview.status, response.status, detail.status, list.status], antes: before, despues: after,
+                auditoria_conservada: true
+            };
         });
         await runCase('Agenda bloqueada rechaza alta y permite el límite final y otro médico', async () => {
             await reset([]);
@@ -666,8 +678,10 @@ async function main() {
             const another = await alta(datosAlta('09:00:00', { matricula_medico: 102, id_equipo: 2, dni_paciente: 90000002 }));
             verificarHttp(boundary, 201);
             verificarHttp(another, 201);
-            return { http: [block.status, rejected.status, boundary.status, another.status], frontera_final_permitida: true,
-                medico_distinto_permitido: true, despues: await snapshot() };
+            return {
+                http: [block.status, rejected.status, boundary.status, another.status], frontera_final_permitida: true,
+                medico_distinto_permitido: true, despues: await snapshot()
+            };
         });
         await runCase('La disponibilidad omite horarios bloqueados', async () => {
             await reset([]);
@@ -760,8 +774,10 @@ async function main() {
             }
             const retry = await bloquear(periodo(), preview.body.turnos_esperados);
             verificarHttp(retry, 201);
-            return { http: [response.status, retry.status], error_sql_real: true, sin_cambios_ante_error: true,
-                bloqueo_liberado: true, despues_del_reintento: await snapshot() };
+            return {
+                http: [response.status, retry.status], error_sql_real: true, sin_cambios_ante_error: true,
+                bloqueo_liberado: true, despues_del_reintento: await snapshot()
+            };
         });
         await runCase('Alta y bloqueo simultáneos mantienen una agenda coherente', async () => {
             await reset([]);
@@ -769,9 +785,11 @@ async function main() {
             verificarHttp(preview, 200);
             const concurrent = await simultaneous([
                 { method: 'POST', endpoint: '/api/turnos', body: datosAlta() },
-                { method: 'POST', endpoint: '/api/bloqueos', token: tokens[1], body: {
-                    ...periodo(), motivo: 'Ausencia ficticia de prueba', turnos_esperados: preview.body.turnos_esperados
-                } }
+                {
+                    method: 'POST', endpoint: '/api/bloqueos', token: tokens[1], body: {
+                        ...periodo(), motivo: 'Ausencia ficticia de prueba', turnos_esperados: preview.body.turnos_esperados
+                    }
+                }
             ]);
             assert.deepEqual(concurrent.responses.map(response => response.status).sort(), [201, 409]);
             const after = await snapshot();
@@ -791,7 +809,7 @@ async function main() {
             await reset([]);
             const before = await snapshot();
             const responses = [await previa(periodo(), null), await previa(periodo(), tokens[2]),
-                await bloquear(periodo(), [], null), await bloquear(periodo(), [], tokens[2])];
+            await bloquear(periodo(), [], null), await bloquear(periodo(), [], tokens[2])];
             assert.deepEqual(responses.map(response => response.status), [401, 403, 401, 403]);
             assert.deepEqual(await snapshot(), before);
             return { http: responses.map(response => response.status), sin_modificaciones: true };
@@ -856,7 +874,7 @@ async function main() {
             await reset([]);
             const before = await snapshot();
             const bodies = [{}, { turnos: [] }, { turnos: 'incorrecto' }, { turnos: [null] },
-                { turnos: Array.from({ length: 51 }, () => datosAlta()) }, { turnos: [datosAlta('09:00:00', { medio_solicitado: 'SMS' })] }];
+            { turnos: Array.from({ length: 51 }, () => datosAlta()) }, { turnos: [datosAlta('09:00:00', { medio_solicitado: 'SMS' })] }];
             const responses = [];
             for (const body of bodies) {
                 const response = await http('POST', '/api/asignaciones-masivas', tokens[0], body);
@@ -889,8 +907,10 @@ async function main() {
             const retry = await lote(assignments);
             verificarHttp(retry, 201);
             assert.equal((await snapshot()).total_turnos, 2);
-            return { http: [response.status, retry.status], error_sql_real: true, indice_rechazado: 2,
-                sin_cambios_ante_error: true, bloqueo_liberado: true, reintento_valido: true };
+            return {
+                http: [response.status, retry.status], error_sql_real: true, indice_rechazado: 2,
+                sin_cambios_ante_error: true, bloqueo_liberado: true, reintento_valido: true
+            };
         });
         await runCase('Dos lotes incompatibles simultáneos completan solamente uno', async () => {
             await reset([]);

@@ -535,13 +535,13 @@ async function crearEnConexion(conexion, datosTurno) {
     // 14. Verificar superposiciones
 
     await verificarSuperposiciones(
-    conexion,
-    fecha_turno,
-    id_equipo,
-    matricula_medico,
-    dni_paciente,
-    inicio,
-    fin
+        conexion,
+        fecha_turno,
+        id_equipo,
+        matricula_medico,
+        dni_paciente,
+        inicio,
+        fin
     );
 
 

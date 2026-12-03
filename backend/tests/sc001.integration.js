@@ -119,10 +119,10 @@ async function main() {
                         estado_turno, fecha_confirmacion, medico_confirmacion,
                         dni_paciente, id_practica, id_equipo, id_disponibilidad)
                     VALUES (?, ?, ?, 'Web', ?, ?, ?, ?, 1, ?, 1)`,
-                [id, reserva.fecha || report.fecha_turnos, reserva.hora || '09:00:00', state,
-                    state === 'Confirmado' ? report.fecha_turnos + ' 08:00:00' : null,
-                    state === 'Confirmado' ? medico : null,
-                    index % 2 === 0 ? 90000001 : 90000002, medico === 101 ? 1 : 2]);
+                    [id, reserva.fecha || report.fecha_turnos, reserva.hora || '09:00:00', state,
+                        state === 'Confirmado' ? report.fecha_turnos + ' 08:00:00' : null,
+                        state === 'Confirmado' ? medico : null,
+                        index % 2 === 0 ? 90000001 : 90000002, medico === 101 ? 1 : 2]);
                 await observation.execute(
                     'INSERT INTO registra (matricula_medico, id_turno, id_disponibilidad) VALUES (?, ?, 1)', [medico, id]
                 );
@@ -376,9 +376,11 @@ async function main() {
             assert.equal(after.total_turnos, 2);
             assert.equal(after.turnos.filter(row => row.estado_turno === 'Reservado').length, 1);
             assert(await lockDisponible(), 'El bloqueo no quedó disponible al terminar.');
-            return { http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
+            return {
+                http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
                 respuestas: concurrent.responses.map(response => ({ http: response.status, mensaje: response.body.error || response.body.mensaje })),
-                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true };
+                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true
+            };
         });
         await runCase('Dos operadores confirman el mismo turno simultáneamente', async () => {
             await reset([{}]);
@@ -389,9 +391,11 @@ async function main() {
             assert.equal(after.total_confirmados, 1);
             assert.equal(after.total_turnos, 1);
             assert(await lockDisponible(), 'El bloqueo no quedó disponible al terminar.');
-            return { http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
+            return {
+                http: states, latencias_ms: concurrent.responses.map(response => response.duracion_ms), solicitudes: concurrent.arrivals,
                 respuestas: concurrent.responses.map(response => ({ http: response.status, mensaje: response.body.error || response.body.mensaje })),
-                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true };
+                ambas_recibidas_antes_de_liberar: concurrent.ambas_recibidas_antes_de_liberar, despues: after, bloqueo_liberado: true
+            };
         });
         await runCase('Acceso sin autenticación', async () => {
             await reset([{}]);
@@ -433,8 +437,10 @@ async function main() {
             const retry = await confirm(1);
             assert.equal(retry.status, 200);
             assert.equal((await snapshot()).total_confirmados, 1);
-            return { http: [response.status, retry.status], error_sql_real: 'SIGNAL SQLSTATE 45000',
-                sin_cambios_ante_error: true, bloqueo_liberado: true, reintento_valido: true };
+            return {
+                http: [response.status, retry.status], error_sql_real: 'SIGNAL SQLSTATE 45000',
+                sin_cambios_ante_error: true, bloqueo_liberado: true, reintento_valido: true
+            };
         });
         report.correcto = report.casos.length > 0 && report.casos.every(test => test.correcto);
         report.consultas_verificacion = [

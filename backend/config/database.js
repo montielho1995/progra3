@@ -11,4 +11,4 @@ const conexion = mysql.createPool({
 });
 
 module.exports = conexion;
- 
+

@@ -208,8 +208,8 @@ async function listar(query = {}) {
                 DATE_FORMAT(b.creado_en, '%Y-%m-%d %H:%i:%s') AS creado_en,
                 (SELECT COUNT(*) FROM bloqueo_agenda_turno bt WHERE bt.id_bloqueo = b.id_bloqueo) AS total_afectados
          FROM bloqueo_agenda b INNER JOIN medico m ON m.matricula_medico = b.matricula_medico` +
-         (condiciones.length ? ' WHERE ' + condiciones.join(' AND ') : '') +
-         ' ORDER BY b.desde DESC, b.id_bloqueo DESC', parametros
+        (condiciones.length ? ' WHERE ' + condiciones.join(' AND ') : '') +
+        ' ORDER BY b.desde DESC, b.id_bloqueo DESC', parametros
     );
     return filas;
 }

@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         bienvenida.textContent =
             `Bienvenido, administrador. Tu ID es ${datos.usuario.id_usuario}.`;
 
-        
+
         // 2. Cargar turnos desde la API protegida
         // Enviar el token JWT del administrador
         const respuestaTurnos = await fetch('/api/turnos', {

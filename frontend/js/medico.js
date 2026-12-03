@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 4. Mostrar bienvenida
     bienvenida.textContent = `Bienvenido, ${usuario.nombre}`;
 
-    
+
     // 5. Consultar los turnos del médico autenticado
     btnConsultar.addEventListener('click', async () => {
 

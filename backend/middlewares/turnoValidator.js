@@ -40,7 +40,7 @@ function validarTurno(req, res, next) {
             error: 'Medio de solicitud no permitido'
         });
     }
-    
+
 
     // Validación adicional:
     // Los identificadores deben ser enteros positivos

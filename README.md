@@ -51,7 +51,7 @@ Archivos relacionados: `backend/routes/turnoRoutes.js`, `backend/controllers/tur
 
 El inicio de sesión verifica una cuenta activa y compara la contraseña con un hash bcrypt. El servidor emite un token JWT; las rutas protegidas verifican su firma, su vencimiento y el rol permitido.
 
-Los roles previstos por la aplicación son `administrador`, `recepcionista`, `medico` y `paciente`. El listado general y la gestión de turnos admiten administrador o recepcionista en la API. El panel de Recepción del frontend comprueba específicamente el rol `recepcionista`.
+Los roles previstos por la aplicación son `administrador`, `recepcionista`, `medico` y `paciente`. El listado general y la gestión de turnos admiten administrador o recepcionista en la API. El panel de Recepción del frontend admite los roles `administrador` y `recepcionista`.
 
 La consulta pública de disponibilidad y el alta pública de turnos se conservan en las rutas actuales. No todas las rutas requieren autenticación.
 
@@ -87,6 +87,13 @@ database/
   schema.sql       Estructura base de 14 tablas, sin registros ni cuentas
   migrations/      Tablas de bloqueos y auditoría de SC-003
 ```
+
+## Formato en Visual Studio Code
+
+El proyecto utiliza sangría de cuatro espacios. `.vscode/settings.json` selecciona los
+formateadores incluidos en VS Code y activa el formato al guardar; no requiere extensiones
+adicionales. Las dependencias instaladas se ocultan en el explorador, pero permanecen en disco.
+`.editorconfig` documenta las reglas de edición y codificación UTF-8.
 
 ## Requisitos
 

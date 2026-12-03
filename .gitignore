@@ -27,6 +27,7 @@ coverage/
 backend/test-results/
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .idea/
 ~$*

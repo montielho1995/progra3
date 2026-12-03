@@ -802,7 +802,7 @@ async function modificarTurno(req, res, next) {
             });
         }
 
-        
+
         await bloqueoAgendaService.verificarSinBloqueo(
             conexion, Number(matricula_medico), fecha_turno, inicio, fin
         );

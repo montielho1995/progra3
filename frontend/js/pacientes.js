@@ -83,76 +83,76 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
-// ==========================================
-// CARGAR OBRAS SOCIALES DESDE MYSQL
-// ==========================================
+    // ==========================================
+    // CARGAR OBRAS SOCIALES DESDE MYSQL
+    // ==========================================
 
-async function cargarObrasSociales() {
-    const token = obtenerToken();
+    async function cargarObrasSociales() {
+        const token = obtenerToken();
 
-    obraSocial.disabled = true;
-    obraSocial.innerHTML = '';
+        obraSocial.disabled = true;
+        obraSocial.innerHTML = '';
 
-    const opcionInicial = document.createElement('option');
-    opcionInicial.value = '';
-    opcionInicial.textContent = 'Cargando obras sociales...';
-    obraSocial.appendChild(opcionInicial);
+        const opcionInicial = document.createElement('option');
+        opcionInicial.value = '';
+        opcionInicial.textContent = 'Cargando obras sociales...';
+        obraSocial.appendChild(opcionInicial);
 
-    try {
-        if (!token) {
-            throw new Error('No hay una sesión activa.');
-        }
-
-        const respuesta = await fetch(
-            '/api/pacientes/obras-sociales',
-            {
-                method: 'GET',
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+        try {
+            if (!token) {
+                throw new Error('No hay una sesión activa.');
             }
-        );
 
-        const obrasSociales = await leerRespuesta(respuesta);
-
-        if (!Array.isArray(obrasSociales)) {
-            throw new Error(
-                'La API no devolvió una lista válida de obras sociales.'
+            const respuesta = await fetch(
+                '/api/pacientes/obras-sociales',
+                {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             );
+
+            const obrasSociales = await leerRespuesta(respuesta);
+
+            if (!Array.isArray(obrasSociales)) {
+                throw new Error(
+                    'La API no devolvió una lista válida de obras sociales.'
+                );
+            }
+
+            obraSocial.innerHTML = '';
+
+            const sinObraSocial = document.createElement('option');
+            sinObraSocial.value = '';
+            sinObraSocial.textContent = 'Sin obra social';
+            obraSocial.appendChild(sinObraSocial);
+
+            obrasSociales.forEach(obra => {
+                const opcion = document.createElement('option');
+
+                opcion.value = String(obra.id_os);
+                opcion.textContent = obra.nombre_os;
+
+                obraSocial.appendChild(opcion);
+            });
+
+            obraSocial.disabled = false;
+
+        } catch (error) {
+            console.error('Error al cargar obras sociales:', error);
+
+            obraSocial.innerHTML = '';
+
+            const opcionError = document.createElement('option');
+            opcionError.value = '';
+            opcionError.textContent = 'No se pudieron cargar las obras sociales';
+
+            obraSocial.appendChild(opcionError);
+
+            mostrarMensaje(error.message);
         }
-
-        obraSocial.innerHTML = '';
-
-        const sinObraSocial = document.createElement('option');
-        sinObraSocial.value = '';
-        sinObraSocial.textContent = 'Sin obra social';
-        obraSocial.appendChild(sinObraSocial);
-
-        obrasSociales.forEach(obra => {
-            const opcion = document.createElement('option');
-
-            opcion.value = String(obra.id_os);
-            opcion.textContent = obra.nombre_os;
-
-            obraSocial.appendChild(opcion);
-        });
-
-        obraSocial.disabled = false;
-
-    } catch (error) {
-        console.error('Error al cargar obras sociales:', error);
-
-        obraSocial.innerHTML = '';
-
-        const opcionError = document.createElement('option');
-        opcionError.value = '';
-        opcionError.textContent = 'No se pudieron cargar las obras sociales';
-
-        obraSocial.appendChild(opcionError);
-
-        mostrarMensaje(error.message);
     }
-}
 
 
     // ==========================================
@@ -308,11 +308,11 @@ async function cargarObrasSociales() {
         limpiarFormulario();
         mostrarMensaje('Edición cancelada. No se guardaron cambios.');
 
-        
+
     });
 
     // Cargar las obras sociales al abrir el panel
-        cargarObrasSociales();
+    cargarObrasSociales();
 
 
 

@@ -257,32 +257,32 @@ document.addEventListener("DOMContentLoaded", () => {
         // Preparar datos para el backend
         const horaInicio = horarioSeleccionado.hora_inicio;
 
-const horaFormateada =
-    /^\d{2}:\d{2}$/.test(horaInicio)
-        ? `${horaInicio}:00`
-        : horaInicio;
+        const horaFormateada =
+            /^\d{2}:\d{2}$/.test(horaInicio)
+                ? `${horaInicio}:00`
+                : horaInicio;
 
-const datosTurno = {
+        const datosTurno = {
 
-    fecha_turno: fecha.value,
+            fecha_turno: fecha.value,
 
-    hora_turno: horaFormateada,
+            hora_turno: horaFormateada,
 
-    medio_solicitado: "Web",
+            medio_solicitado: "Web",
 
-    dni_paciente: Number(dniPaciente),
+            dni_paciente: Number(dniPaciente),
 
-    id_practica: Number(practica.value),
+            id_practica: Number(practica.value),
 
-    matricula_medico: Number(medico.value),
+            matricula_medico: Number(medico.value),
 
-    id_equipo: Number(equipo.value),
+            id_equipo: Number(equipo.value),
 
-    id_disponibilidad: Number(
-        horarioSeleccionado.id_disponibilidad
-    )
+            id_disponibilidad: Number(
+                horarioSeleccionado.id_disponibilidad
+            )
 
-};
+        };
 
         reservaEnCurso = true;
         btnReservar.disabled = true;
@@ -333,4 +333,4 @@ const datosTurno = {
 
 });
 
- 
+
